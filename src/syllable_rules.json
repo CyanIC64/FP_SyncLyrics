@@ -1,0 +1,84 @@
+{
+ "about": "How words are split into sung syllables, for Sync Lyrics. name: for the page. Regular expressions on the word in lower case; ^ and $ are its start and end. silent: letters that are no vowel sound here. sound: one match is one vowel sound. apart: a cut right behind the match, inside what would be one sound. join: group 1 is one sound. mute: the last e is not sung, unless the word matches full. start: the consonants that open the next syllable, out of those between two vowel sounds; one consonant always does. stay: consonants kept in the syllable before; start looks behind them. words: whole words that are split like this. pieces: a word that begins (er|inn) or ends (|lich) like this is cut at the bar first. prefixes: the same, when what follows matches opens, at once or behind one more prefix. common: everyday words that tell the languages apart. filler: sung without a meaning in any language, so they hardly count.",
+ "filler": "la na da o oh ooh ah a e eh ey hey do de di du dum doo le li lo mi me ma no ye yo ya yeah ba be bo ta tu te ti sha hoo woah whoa uh um mm hm",
+ "es": {
+  "name": "Spanish",
+  "silent": "(?<=q)u|(?<=g)u(?=[eiéí])|y(?=[aeiouáéíóúü])",
+  "sound": "[iuü]?[aeoáéó](?:[iuüy](?![aeoáéóíú]))?|[iuü][iuüyíú]|[iuüíúy]",
+  "apart": "^re(?=ini)",
+  "start": "[bcfgp][lr]|[dt]r|ch|ll|rr|[qg]u",
+  "common": "que el la los las en y no de un una por con para mi tu te lo se es yo corazón como más del pero si amor quiero cuando siempre nunca todo nada vida noche soy eres estoy está ya porque sin sobre donde aquí hay ella nos fue ser tiempo voy hasta mundo ni al su le esta este eso"
+ },
+ "it": {
+  "name": "Italian",
+  "silent": "(?<=q)u",
+  "sound": "[iu]?[aeoàèéòóá](?:[iu](?![aeiouàèéòóù]))?|[iu][iuùì](?![aeoàèéòó])|[iuìùíúy]",
+  "apart": "(?:foll|mag|bug|poes|fantas|gelos|cortes|ipocris|nostalg|energ|allerg|strateg|armon|sinfon|compagn|malincon|agon|^man|iron|allegr|batter|galler|oster|geometr|fotograf|filosof|biograf|geograf|farmac|pazz|poliz|democraz|malatt|melod|simpat|antipat|anarch|^mar|^luc|^sp|^sc|^z|tirann|eres|terap|gerarch|prigion|perifer|monoton|utop|trattor)i(?=[ae]$)|(?:add|obl|brus|mormor|pend|des|frusc|legg)i(?=[oi]$)|(?:^|')pa(?=ur)|^ba(?=ul)|^tri(?=[aeo])|^ri(?=[aeou])|^chi(?=un)|^vi(?=agg)|^ma(?=estr)",
+  "start": "s?ch[rl]?|s?gh|gn|gl|sc[lr]?|s[tp][rl]?|s[qg]u|s[bdfgmnvl]r?|[bcfgptv][lr]|dr|qu|p[sn]",
+  "words": "a-e-re-o a-e-re-i ciao",
+  "common": "che di non il la per un una mi ti sono e del con come più ma sei io amore gli della nel lo si tu te me se è sempre mai tutto niente vita notte cuore perché quando anche ancora solo questo questa voglio dove chi al le i da ho hai c'è mondo senza dentro così noi lei lui"
+ },
+ "pt": {
+  "name": "Portuguese",
+  "silent": "(?<=[qg])u(?=[aeioáéíóâêôãõà])",
+  "sound": "ã[eoi]|õe|[aeouáéêóôâú]i(?!nh|u|[mnrlz](?![aeiouáéíóúâêôãõ]))|[aeioáéêóôâí]u(?![lmnrz](?![aeiouáéíóúâêôãõ]))|[aeiouáéíóúâêôãõàüy]",
+  "apart": "^re(?=u[nú])",
+  "join": "[áéíóúâêô].*?([iu][aeo])s?$",
+  "start": "[bcfgptv][lr]|dr|[cln]h|[qg]u",
+  "common": "que não de eu você o a do da em um uma para com meu minha se por mais isso tá é está os as no na te me tu amor vida coração tudo nada sem quando só mundo quem foi vou nós ela ele dia noite sempre nunca pra ser tem já aqui saudade agora mas seu sua dos das muito também"
+ },
+ "fr": {
+  "name": "French",
+  "silent": "(?<=[qg])u(?=[aeiouyàâéèêëîïôœæ'’])|(?<=[aeouéèœ])y(?=[aeiouàâéèêîôœ])|^y(?=[aeiouéè])|(?:(?<=[aeœ])|(?<=[^qg]u))il|(?<=[gj])e(?=[aoâô])|e(?=oi)",
+  "sound": "(?<![a-zé])oui(?!l)|(?<![a-zé])oue(?=st)|(?<![a-zé])ouai|aoû|(?:(?<![bcdfgptv][lr])[iy])?(?:eau|oeu|œu|aî|ai|ay|aû|au|eû|eu|ei|oy|oi|oî|où|oû|ou|[aeoàâéèêôöœæ])|u[iî]|[iîïuùûüyë]",
+  "apart": "(?:^|')pa(?=ys)",
+  "mute": "e(?:s|nt)?$",
+  "full": "^(?!(?:[ljmtsnd]['’])?(?:aiment|forment|transforment|dorment|endorment|ferment|enferment|calment|riment|expriment|arment|nomment|animent|allument|fument|consument|sèment|filment|clament|affirment|confirment|assument|estiment|abîment)$).*ment$|(?:^|['’])(?:sou|cou|au|para)?vent$|(?:^|['’]|ac|ré|dé|no|es|pour|in|pli)cent$|(?:ar|ur|elli|ul|gli|ser|tan|ré)gent$|(?:^|['’])agent$|(?:^|['’]|cci|nci|évi|rési|pru|ar|cé|ri|stri|confi)dent$|(?:^pa|appa|spa|curr|iffé|dhé|hé|tor|cohé)rent$|(?:^|ta|vio|cel|inso|quiva|turbu|opu|somno)lent$|(?:ab|pré|^|con|res)sent$|(?:con|compé|impo|po|péni|in|pa)tent$|(?:émi|conti|perma|perti|immi)nent$|(?:fré|élo|délin|consé)quent$|(?:af|con|in)fluent$|(?:cl|pat|or|sc|vén|réd|cip|quot|esc|fic)ient$",
+  "start": "[ct]h[rl]?|ph[rl]?|gn|ck|[qg]u|[gj]e|[bcfgptv][lr]|dr",
+  "words": "au-jourd'hui mon-sieur mes-sieurs",
+  "common": "je tu le la les des et est pas que un une dans pour qui sur ne nous vous mon ma ce au c'est j'ai d'un moi toi il elle mais plus tout comme avec sans quand amour vie jamais toujours nuit cœur coeur rien on son sa ses mes tes ton ta se me te du aux suis es où si fait être cette même encore"
+ },
+ "de": {
+  "name": "German",
+  "silent": "(?<=q)u",
+  "sound": "äu|eu|au|ei|ai|ey|ay|ie|aa|ee|oo|[aeiouäöüyéáàèê]",
+  "apart": "(?:famil|^lin|^lil|^ser|akt|^stud|mater|^ar|^fol|komöd|tragöd|graz|kastan|präm|^org|petersil)i(?=en?$)|(?:fer|ital|span|austral|brasil|as|med|indi?|famil|lin|lil|ser)i(?=en$)|(?:mus|jubil|mausol|^v)[eä](?=u)|^na(?=iv)|(?:^id|arm|all|^f)e(?=en$)|^be(?=inh)",
+  "start": "sch[lmnrw]?|s[pt]r|spl|(?<=.)sp|(?<=[tdlm])st|sph|chr?|ck|ph|th|sh|qu|(?<!n)[gk]l|[bfp][lr]|[gkt]r|kn|pf[lr]",
+  "opens": "^(?:sch[lmnrw]?|s[pt][rl]?|[bfgkp][lr]|[dt]r|[gk]n|zw|pf[lr]?|qu)[aeiouäöüy]",
+  "prefixes": "ver zer be ge ent emp er un ur miss an ab auf aus bei ein mit nach vor zu her hin durch über unter um weg wider wieder zusammen zurück los fort hier heim nieder voll fest frei hoch dar da",
+  "pieces": "ent|r trans|p trans|f be|nach nach|r buch|st auf|l auf|r auf|h ab|l ab|r ent|h mit|h mit|r weg|l weg|r in|zw des|halb wes|halb gegen|über er|inn er|eig er|ob er|ahn er|öff er|arb er|ein ver|ein ver|ehr ver|änd ver|and ver|ach ver|eis ver|irr ver|un ver|ur ver|al ver|arm ver|eng ver|ewig be|end be|erd be|ob be|acht be|ant be|arb be|eil be|ein be|eng be|ur ge|ehr ge|eig ge|än ge|arb ge|ein ge|end ge|ern ge|öff ge|ant ge|ach ge|irr ge|ob ge|üb ge|atm un|end un|er un|ab un|auf un|an un|ein un|ei un|ehr un|art un|echt aus|ein|and auf|ein|and an|ein|and mit|ein|and durch|ein|and bei|ein|and nach|ein|and zu|ein|and hinter|ein|and neben|ein|and für|ein|and gegen|ein|and über|ein|and unter|ein|and von|ein|and ein|and her|ein her|aus her|auf her|an her|um her|ab her|über her|unter hin|ein hin|aus hin|auf hin|an hin|ab hin|über hin|unter hin|um dar|an dar|um dar|auf dar|aus dar|in dar|über dar|unter war|um wor|an wor|auf wor|aus wor|in wor|um wor|über vor|über vor|aus vor|an vor|ab vor|ein über|all über|ein ob|acht ein|atm aus|atm ein|ig zu|erst zu|ein zu|ende auf|er aus|end ur|alt sonnen|auf sonnen|unter sommer| himmels| herzens| augen| liebes| lebens| todes| sternen| regen| donners| gottes| kinder| winter| wasser| feuer| mutter| vater| wunder| hinter| nimmer| nirgend| irgend| morgen| |lich |licht |liche |lichen |licher |liches |lichkeit |lichkeiten |heit |heiten |haft |halt |haus |hin |los |lose |losen |loser |loses |losigkeit |schaft |lein |ling |linge |lung |lungen |ler |stein |stand |stimme |straße |weise |spiel |sprache |stadt |stunde |stück |strahl |sturm |abend",
+  "words": "ges-tern vor-ges-tern bes-te bes-ten bes-ter bes-tes bes-tem ers-te ers-ten ers-ter ers-tes ers-tem an-de-re an-de-ren an-de-rer an-de-res an-de-rem an-ders a-bend a-ben-de a-bends a-ber ei-ner ei-nen ei-nem ei-nes ei-ne ei-nig ei-ni-ge ei-ni-gen um-ar-men um-arm um-armt un-se-re un-se-ren un-se-rem un-se-rer bei-de bei-den bei-der bei-des bei-ne bei-nen aus-tra-li-en in-dus-trie al-lein al-lei-ne",
+  "common": "ich und der die das ist nicht du ein eine zu mir mich dich wir es den in sie mein auf dir so wie im mit für was von wenn nur auch noch kein sind hab bin bist nie mehr alles liebe nacht herz leben immer uns ihr er aber dann hier wo will kann dein dem war aus nichts durch über"
+ },
+ "nl": {
+  "name": "Dutch",
+  "silent": "(?<=q)u",
+  "sound": "aai|ooi|oei|eeu|ieu(?=w)|i(?=ee|eu)|(?<=[ts])io(?=n)|ij|aa|ee|oo|uu|ie|oe|eu|ui|ou|au|ei|ey|ay|oy|[aeiouyëïöüéèêáóà]",
+  "apart": "^muse(?=u)|lyce(?=u)|^be(?=in)|^na(?=ief)",
+  "start": "schr?|chr?|ph|th|sh|qu|(?<=.)s[tpn]|(?<=.)tj|s[tp]r|spl|[bcfgkp][lr]|[dt]r|v[lr]|wr|[zk]w|kn",
+  "opens": "^(?:sch[r]?|s[tpl]r?|sm|sn|[bfgkpv][lr]|[dt]r|wr|zw|kn|kw|tw|dw)[aeiouy]",
+  "prefixes": "bij be ge ver ont her er on in uit aan af op om over onder door voor na weg mee mis samen terug tegen toe",
+  "pieces": "trans|p ver|oud ont|w ont|h ont|r ant|w uit|h op|l op|r op|h weg|l weg|r met|een onder|aan boven|aan achter|uit hier|onder voor|op ver|eis om|arm om|hels van|avond van|uit van|af ver|ander ver|over ver|enig ver|eer ver|oor ver|een ont|eer uit|een op|een in|een aan|een door|een bij|een over|al over|een her|inner her|en on|eind on|eer on|af on|uit on|over ieder|een voor|al voor|uit voor|af voor|aan voor|over voor|in daar|om daar|aan daar|op daar|in daar|uit daar|af daar|over daar|onder daar|achter waar|om waar|aan waar|op waar|in waar|uit waar|af waar|over waar|onder waar|achter hier|om hier|aan hier|op hier|in hier|uit hier|over er|in er|op er|aan er|uit er|over be|ant be|oor be|ang ge|oor ge|acht ge|ant ge|eind ge|open ge|arm ge|eer zons|onder zons|op levens| liefdes| harten| nacht| hemel| water| winter| zomer| regen| sterren| kinder| donder| wonder| morgen| zonder| buiten| binnen| boven| tussen| |lijk |lijke |lijkheid |schap |loos |loze |zaam |heid |heden |straat |stad |stem |stuk |stil |steen |storm |stond |stand |avond",
+  "words": "a-vond a-von-den o-ver o-ve-ral mis-schien an-der an-de-re an-de-ren an-ders ver-der mees-ter mees-ters zus-ter kas-teel bes-te mees-tal mees-te frank-rijk wens-te wens-ten",
+  "common": "ik en de het een van niet je dat is op te zijn met voor maar mijn wij als aan jij ben bent wat zo hoe nog nu dan alleen altijd nooit liefde hart leven nacht mij jou ze hij kan wil heb hebt heeft er om bij naar uit over geen ook alles niets weer zonder waar waarom die deze dit was"
+ },
+ "ru": {
+  "name": "Russian",
+  "sound": "[аеёиоуыэюяіїє]",
+  "stay": "^.*[йьъ](?=.)|^.*ъ",
+  "start": "сть|.ь|с?т?[пгкхбвдт]р|ств|(?<=.)тв|с?[кпбгфх]л|с[тлп]|(?<=.)ск",
+  "pieces": "ни|кто ни|что раз|л раз|р раз|в раз|м раз|н раз|д раз|б рас|п рас|с рас|т рас|к без|м без|д без|з без|в без|л без|н без|р без|о бес|п бес|с бес|к бес|т от|в от|р от|л от|к от|п от|д от|с об|л об|м об|н об|р под|н под|р под|л под|с под|п над|р над|п пред|с пред|в из|м из|б из|г из|в из|л ис|п ис|к ис|т воз|в воз|р воз|д воз|м вос|п вос|к вос|т не|ск не|сч на|всегда по|сле со|зд со|зн со|зв со|вр по|вт по|чт по|зв по|зн по|см на|зв на|зн на|жм за|хв за|зв за|бв про|см про|зр про|зв"
+ },
+ "id": {
+  "name": "Indonesian",
+  "sound": "(?:ai|au|oi|ei)(?=(?:nya|ku|mu|lah|kah)?$)|[aeiouéè]",
+  "apart": "(?:cint|suk|luk|nam|warn|percay|puny)a(?=i$)",
+  "start": "n[gy]|sy|kh|(?<!n)gh|[bfgkp][lr]|[dt]r|sw",
+  "common": "yang dan ku kau di aku tak ini itu dengan akan kan cinta hati untuk dari kita ada mu dia tidak bukan jangan hanya semua selalu kamu kami lagi sudah telah pernah bila jika saat hidup dunia tuhan kasih sayang malam hari engkau dalam pada ke bisa harus karena"
+ },
+ "ms": "id",
+ "en": {
+  "name": "English",
+  "common": "the you and to a i me of in my it is that we be your on for all this so no don't i'm it's can't with what but just are have when like know not love never now up do if was one will got they from out time there her his she he come go say see take make give way love girl baby let back right here yourself as an by can had has him how i'll i've you're we're that's could would should won't ain't gonna wanna more some than then who why well feel find good look man need new off over said still think too want were where only our us through day night life heart world every nothing something"
+ }
+}

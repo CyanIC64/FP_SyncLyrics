@@ -1,0 +1,201 @@
+{
+ "packs": [
+  {
+   "name": "singer.pack01",
+   "bytes": 35103457,
+   "sha256": "cea775c30cd9cc39764211bdd733136f2feacf3e8d9cff9a03a598575b9bbf96"
+  },
+  {
+   "name": "singer.pack02",
+   "bytes": 30659902,
+   "sha256": "1454c27d644a9f159ba9ce77f3f7f4ead2330b587d5c013021ad2c0bc8365659"
+  },
+  {
+   "name": "singer.pack03",
+   "bytes": 30659902,
+   "sha256": "004c6505649fcdd0dcd904bdf647b8129fe7b3acc8a985a0da8b852b3de52cde"
+  },
+  {
+   "name": "singer.pack04",
+   "bytes": 30659902,
+   "sha256": "81a0c4df7eb071c371d000c2ce9e6dac921144d41a4c1ab0ce188b05237f4b03"
+  },
+  {
+   "name": "singer.pack05",
+   "bytes": 30659902,
+   "sha256": "0038aa3423a82ee8559f1c11469e42a6da59e27aad1bc319330b9e823054eda1"
+  },
+  {
+   "name": "singer.pack06",
+   "bytes": 30659902,
+   "sha256": "e689fd6ac1c2e191446501be5fb3e76e48eb4724d653c2115db1eea1836f9c71"
+  },
+  {
+   "name": "singer.pack07",
+   "bytes": 30659902,
+   "sha256": "620ca6cf30caaad0fe43d84e8b91447e1cf69ab9a52d0604d01c995b7d979dc2"
+  },
+  {
+   "name": "singer.pack08",
+   "bytes": 30659902,
+   "sha256": "412ff94fd409e1728e69c5e8701b66a5cf5491df95f09cd67f9365bcae1bd990"
+  },
+  {
+   "name": "singer.pack09",
+   "bytes": 30659902,
+   "sha256": "454adb7abd2389eeb34377f20f2ecde8b5daeae9356e1ff3b7f459ff88a548a1"
+  },
+  {
+   "name": "singer.pack10",
+   "bytes": 30659902,
+   "sha256": "fbef005fff98c58a119acd0dc1f0ac5f76cb26ba89744a88bbbb367610694a20"
+  },
+  {
+   "name": "singer.pack11",
+   "bytes": 30659902,
+   "sha256": "8a18d67ef258b9fa4faebed842d79593bad9d60015799d93f6d2d40bed753081"
+  },
+  {
+   "name": "singer.pack12",
+   "bytes": 30659902,
+   "sha256": "5376d1a31159b2900116705b8ff5dc16c8bd662cdf2a59c864268999501237da"
+  }
+ ],
+ "files": {
+  "chars.json": [
+   0,
+   0,
+   6148
+  ],
+  "first.onnx": [
+   0,
+   6148,
+   661055
+  ],
+  "last.onnx": [
+   0,
+   667203,
+   3776352
+  ],
+  "layer00.onnx": [
+   0,
+   4443555,
+   15329951
+  ],
+  "layer01.onnx": [
+   0,
+   19773506,
+   15329951
+  ],
+  "layer02.onnx": [
+   1,
+   0,
+   15329951
+  ],
+  "layer03.onnx": [
+   1,
+   15329951,
+   15329951
+  ],
+  "layer04.onnx": [
+   2,
+   0,
+   15329951
+  ],
+  "layer05.onnx": [
+   2,
+   15329951,
+   15329951
+  ],
+  "layer06.onnx": [
+   3,
+   0,
+   15329951
+  ],
+  "layer07.onnx": [
+   3,
+   15329951,
+   15329951
+  ],
+  "layer08.onnx": [
+   4,
+   0,
+   15329951
+  ],
+  "layer09.onnx": [
+   4,
+   15329951,
+   15329951
+  ],
+  "layer10.onnx": [
+   5,
+   0,
+   15329951
+  ],
+  "layer11.onnx": [
+   5,
+   15329951,
+   15329951
+  ],
+  "layer12.onnx": [
+   6,
+   0,
+   15329951
+  ],
+  "layer13.onnx": [
+   6,
+   15329951,
+   15329951
+  ],
+  "layer14.onnx": [
+   7,
+   0,
+   15329951
+  ],
+  "layer15.onnx": [
+   7,
+   15329951,
+   15329951
+  ],
+  "layer16.onnx": [
+   8,
+   0,
+   15329951
+  ],
+  "layer17.onnx": [
+   8,
+   15329951,
+   15329951
+  ],
+  "layer18.onnx": [
+   9,
+   0,
+   15329951
+  ],
+  "layer19.onnx": [
+   9,
+   15329951,
+   15329951
+  ],
+  "layer20.onnx": [
+   10,
+   0,
+   15329951
+  ],
+  "layer21.onnx": [
+   10,
+   15329951,
+   15329951
+  ],
+  "layer22.onnx": [
+   11,
+   0,
+   15329951
+  ],
+  "layer23.onnx": [
+   11,
+   15329951,
+   15329951
+  ]
+ }
+}

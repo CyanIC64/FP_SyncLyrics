@@ -1,0 +1,1829 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sync Lyrics</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cdefs%3E%3ClinearGradient id='t' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%231e2e4a'/%3E%3Cstop offset='1' stop-color='%23050911'/%3E%3C/linearGradient%3E%3ClinearGradient id='p' x1='0' y1='0' x2='.6' y2='1'%3E%3Cstop offset='0' stop-color='%2382e8ff'/%3E%3Cstop offset='1' stop-color='%23128ac4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='16' height='16' rx='3.5' fill='url%28%23t%29'/%3E%3Cpath d='M8 15C5 12 2 8.5 2 5.3 2 2.8 4.7 1.6 8 1.6s6 1.2 6 3.7C14 8.5 11 12 8 15z' fill='url%28%23p%29'/%3E%3Cpath d='M6.3 4.8l4.2 2.6-4.2 2.6z' fill='%23050911'/%3E%3C/svg%3E">
+<style>
+/* --z: the size of the whole page. The @media widths are written for it: 0.8 of what they would be at 1 */
+:root{ --z:.8; --bg:#0f151b; --deep:#0a0f14; --card:#131c24; --raise:#1a2530; --lift:#22323f; --line:#2b3d4f; --line2:#3a5063;
+  --fg:#d9e6ee; --dim:#a3b6c4; --faint:#8a9dab; --accent:#35c8a8; --on-accent:#04140f; --good:#7fdcc4; --warn:#ffc861; --bad:#ff9a80; --link:#7fd1ff;
+  --f:"Segoe UI","Yu Gothic UI","Meiryo","Microsoft YaHei UI","Malgun Gothic",system-ui,-apple-system,Roboto,sans-serif;
+  --mono:"Cascadia Mono",Consolas,ui-monospace,monospace }
+*{ box-sizing:border-box }
+html,body{ margin:0; height:100% }
+html{ color-scheme:dark } body{ zoom:var(--z) }
+body{ background:var(--bg); color:var(--fg); font:14px/1.4 var(--f) }
+button,input,textarea{ font:inherit; color:inherit }
+h1,h2,p{ margin:0 }
+[hidden]{ display:none !important }
+.dim{ color:var(--dim) } .small{ font-size:13px } .num{ font-variant-numeric:tabular-nums }
+:focus-visible{ outline:2px solid var(--link); outline-offset:2px }
+.b{ border:1px solid transparent; border-radius:6px; cursor:pointer; background:var(--lift); min-height:36px; padding:0 14px; font-weight:600;
+  white-space:nowrap; display:inline-flex; align-items:center; justify-content:center; gap:8px }
+.b:hover:not(:disabled),.seg button:hover,.steps button:hover,.row:hover{ filter:brightness(1.15) }
+.b:disabled{ color:var(--faint); cursor:default }
+.edge{ background:var(--raise); border-color:var(--line2); font-weight:400 }
+.go{ background:var(--accent); color:var(--on-accent) } .go:disabled{ background:var(--lift) }
+.flat{ background:transparent; color:var(--link); font-weight:400; padding:0 4px }
+.big{ min-height:46px; font-size:15px }
+.sq{ width:36px; padding:0 }
+kbd{ font:12px var(--mono); border:1px solid currentColor; border-radius:4px; padding:1px 6px; opacity:.8; white-space:nowrap }
+.seg{ display:inline-flex; flex:none; border:1px solid var(--line2); border-radius:6px; overflow:hidden; background:var(--raise) }
+.seg button{ border:0; background:transparent; min-height:34px; padding:0 12px; cursor:pointer; white-space:nowrap }
+.seg button[aria-pressed="true"]{ background:var(--accent); color:var(--on-accent); font-weight:600 }
+.seg button:focus-visible{ outline-offset:-3px }
+input[type=range],input[type=checkbox]{ accent-color:var(--accent) }
+
+/* one column: fixed bands, and the step's own area takes what is left */
+.app{ height:100%; min-height:560px; display:flex; flex-direction:column }
+.app>*{ flex:none }
+header{ display:flex; flex-wrap:wrap; align-items:center; gap:10px 24px; padding:12px 24px }
+header h1{ font-size:18px; font-weight:600 }
+header h1,header .sub{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+header .who{ flex:1 1 200px; min-width:0 }
+header .keep{ flex:1 1 200px; display:flex; align-items:center; justify-content:flex-end; gap:14px }
+#saveNote{ text-align:right }
+.steps{ display:flex; gap:4px; background:var(--card); border-radius:8px; padding:4px }
+.steps button{ border:0; border-radius:6px; background:transparent; text-align:left; padding:6px 16px; min-height:46px; cursor:pointer }
+.steps button[aria-current="step"]{ background:var(--lift) }
+.steps b{ display:block; font-weight:600 } .steps span{ display:block; font-size:12px; color:var(--dim); white-space:nowrap } .steps span.warn{ color:var(--warn) }
+.notice{ margin:0 24px 10px; padding:10px 10px 10px 16px; border-radius:6px; background:var(--raise); display:flex; flex-wrap:wrap; align-items:center; gap:10px }
+.notice.warn{ background:#2f2a1c; color:#ffe0a3 } .notice.err{ background:#35211d; color:#ffc9ba }
+#noticeText{ flex:1 1 320px; min-width:0; overflow-wrap:anywhere }
+
+/* the whole song */
+#songwrap{ padding:4px 24px 0 }
+#song{ position:relative; height:62px; background:var(--card); border-radius:6px }
+#song canvas{ position:absolute; inset:0; width:100%; height:100%; border-radius:6px }
+#seek{ position:absolute; left:-8px; top:0; width:calc(100% + 16px); height:100%; margin:0; opacity:0; cursor:pointer }
+#head{ position:absolute; top:-3px; bottom:-3px; width:2px; margin-left:-1px; background:#fff; pointer-events:none }
+#seek:focus-visible~#head{ box-shadow:0 0 0 2px var(--link) }
+
+main{ flex:1 1 0 !important; min-height:0; padding:16px 24px 0; display:none }
+body[data-step="text"] #stepText,body[data-step="timing"] #stepTiming,body[data-step="check"] #stepCheck{ display:flex }
+
+/* Text */
+#stepText{ gap:24px; position:relative }
+.textedit{ flex:1 1 0; min-width:0; display:flex; background:var(--deep); border:1px solid var(--line); border-radius:8px; overflow:hidden }
+#gutter{ flex:none; width:74px; overflow:hidden; padding:14px 0; background:var(--card); user-select:none }
+#gutter div{ height:30px; padding-right:14px; display:flex; align-items:center; justify-content:flex-end; gap:10px; color:var(--dim); font-variant-numeric:tabular-nums }
+#gutter i,.dot{ width:8px; height:8px; border-radius:4px; border:1.5px solid var(--dim); flex:none }
+#gutter i.ok,.dot.ok{ background:var(--accent); border-color:var(--accent) }
+.rule{ width:1px; height:16px; margin:0 3.5px; background:#ffffff4d; flex:none }
+#gutter div.none i{ visibility:hidden }
+#gutter div.lk{ color:var(--warn); font-weight:700 }
+#text{ flex:1; min-width:0; border:0; resize:none; background:transparent; padding:14px 16px; font-size:17px; line-height:30px; white-space:pre; overflow:auto; outline-offset:-2px;
+  /* a faint line where a row of 30 characters usually ends (hyphens not counted); it scrolls with the text */
+  background:linear-gradient(var(--rule),var(--rule)) calc(16px + var(--row30)) 0/1px 100% no-repeat local; --row30:13.2em; --rule:#ffffff1f }
+#text::placeholder{ color:var(--faint) }
+/* words that are sung as something else: underlined, drawn over the box in the same type */
+.paper{ flex:1 1 0; min-width:0; display:flex; position:relative; overflow:hidden }
+#marks{ position:absolute; left:16px; top:14px; font-size:17px; line-height:30px; white-space:pre; color:transparent; pointer-events:none; user-select:none }
+#marks div{ position:absolute; left:0 } #marks u{ text-decoration:none } #marks u.auto,#marks u.own{ text-decoration:underline 2px dotted var(--accent); text-underline-offset:5px; text-decoration-skip-ink:none } #marks u.own{ text-decoration-color:var(--warn) }
+.ul{ width:22px; border-bottom:2px dotted var(--accent) } .ul.own{ border-color:var(--warn) }
+#saidPop{ position:absolute; z-index:12; width:300px; background:var(--raise); border:1px solid var(--line2); border-radius:8px; padding:14px; box-shadow:0 10px 28px rgba(0,0,0,.5); display:flex; flex-direction:column; gap:10px }
+#saidPop label{ display:flex; flex-direction:column; gap:6px }
+#saidPop input,#inspS{ min-height:36px; padding:0 10px; font-size:15px; background:var(--deep); border:1px solid var(--line2); border-radius:6px; min-width:0 }
+#saidNote{ color:var(--good) } .mine{ color:var(--warn) !important }
+#saidWays{ border-top:1px solid var(--line); padding-top:8px; display:flex; flex-direction:column; gap:2px } #saidWays:empty{ display:none }
+#saidWays button{ border:0; border-radius:5px; background:transparent; color:var(--link); text-align:left; min-height:32px; padding:0 6px; margin:0 -6px; cursor:pointer } #saidWays button:hover{ background:var(--lift) }
+/* ... and in Timing and Check: how it is sung, small above the word */
+.w{ display:inline-block; text-align:center } .w>i{ display:block; font:400 16px/1.35 var(--f); color:var(--dim); white-space:nowrap; padding:0 6px } .w .syl:last-child{ margin-right:0 } #curLine .w,#selLine .w{ margin-right:.24em } #prevLine .w>i,#nextLine .w>i{ font-size:13px }
+.side{ flex:0 0 clamp(230px,calc(24vw/var(--z)),320px); display:flex; flex-direction:column; gap:20px; overflow:auto; min-height:0; padding:2px }
+.side h2{ font-size:15px; font-weight:600; margin-bottom:4px }
+.stack{ display:flex; flex-direction:column; gap:8px }
+.tick{ display:flex; gap:10px; cursor:pointer } .tick input{ width:18px; height:18px; margin:1px 0 0; flex:none } .tick b{ display:block; font-weight:600 }
+.legend{ margin-top:auto; display:flex; flex-wrap:wrap; gap:8px 18px; color:var(--dim); font-size:13px } .legend span{ display:inline-flex; align-items:center; gap:7px }
+
+/* Timing */
+#stepTiming{ flex-direction:column; gap:12px }
+.bar{ flex:none; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px }
+#stage{ flex:1 1 0; min-height:0; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; gap:12px; overflow:hidden }
+#prevLine{ font-size:20px; color:var(--faint); min-height:28px } #nextLine{ font-size:22px; color:var(--dim); min-height:30px }
+#prevLine,#nextLine{ max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:none }
+#curLine{ font-size:clamp(28px,calc(4vw/var(--z)),48px); line-height:1.3; max-width:100%; max-height:calc(4em + 44px); overflow:auto } #curLine.long{ font-size:clamp(22px,calc(2.6vw/var(--z)),32px) }
+#stageHint{ min-height:20px; flex:none }
+.syl{ border:0; background:transparent; border-radius:4px; padding:0 1px; margin-right:.24em; cursor:pointer; font-weight:600; color:var(--fg) }
+.syl.cont{ margin-right:0 }
+.syl.sung,.syl.done{ color:var(--good) } .syl.bad{ color:var(--warn) }
+.syl.live{ color:#fff; background:#1f7d6b } .syl.live.bad{ background:#7d6535 }      /* under the playhead: a filled box, as in the strip below */
+.syl.next{ background:var(--accent); color:var(--on-accent) }
+.syl.sel{ box-shadow:inset 0 0 0 2px var(--link) }
+#slotTiming{ flex:none; height:112px; position:relative }
+#tl{ display:block; position:absolute; inset:0; width:100%; height:100%; border-radius:6px; background:var(--deep); cursor:pointer; touch-action:none }
+#auto{ flex:1 1 0; min-height:0; display:flex; flex-direction:column }
+#autoIdle{ flex:1; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; gap:12px }
+#autoIdle h2{ font-size:26px; font-weight:600 } #autoIdle p{ max-width:500px; font-size:15px } #autoIdle .go{ padding:0 28px; margin-top:8px }
+#autoRun{ flex:1; min-height:0; display:flex; flex-direction:column; gap:14px; padding-bottom:16px }
+#autoRun .hd{ display:flex; flex-wrap:wrap; align-items:center; gap:10px 20px } #autoRun .hd>div{ flex:1 1 240px; min-width:0 }
+#mergeStage{ font-size:18px; font-weight:600 } #mergePct{ font-size:18px }
+#mergeNow{ min-height:20px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.track{ height:6px; border-radius:3px; background:var(--lift); overflow:hidden; flex:none } .track div{ height:100%; width:0; background:var(--accent) }
+#autoLines{ flex:1; min-height:0; overflow:auto; font-size:17px } #autoLines section{ columns:2 300px; column-gap:40px }
+#autoLines div{ break-inside:avoid; padding:4px 0; display:flex; gap:14px; color:var(--faint) }
+#autoLines .tm{ flex:none; width:40px; font-size:13px; line-height:24px; color:var(--dim); font-variant-numeric:tabular-nums }
+#autoLines .done{ color:var(--good) } #autoLines .hot{ color:#fff; background:#1f7d6b; border-radius:3px }
+
+/* Check */
+#stepCheck{ gap:24px }
+#lines{ flex:0 0 clamp(230px,calc(26vw/var(--z)),360px); min-width:0; display:flex; flex-direction:column; gap:10px }
+#lines .seg{ align-self:flex-start }
+#list{ flex:1 1 0; min-height:0; overflow:auto; display:flex; flex-direction:column; gap:4px; padding:2px }
+.row{ flex:none; border:0; border-radius:6px; background:transparent; text-align:left; cursor:pointer; width:100%; display:flex; gap:12px; padding:9px 12px }
+.row[aria-pressed="true"]{ background:var(--lift) }
+.row .tm{ flex:none; width:36px; color:var(--dim); font-variant-numeric:tabular-nums }
+.row .tx{ min-width:0; overflow-wrap:anywhere } .row .tx b{ display:block; font-size:15px; font-weight:400 } .row .tx i{ display:block; font-style:normal; font-size:13px; color:var(--warn) }
+#listEmpty{ padding:18px 12px; color:var(--dim) } #listEmpty b{ display:block; font-size:16px; color:var(--good) }
+#one{ flex:1 1 0; min-width:0; display:flex; flex-direction:column; gap:14px }
+#one .top{ flex:none; display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:10px } #one .words{ flex:1 1 300px; min-width:0 }
+#selLine{ font-size:34px; line-height:1.3; margin-left:-1px; max-height:calc(2.7em + 44px); overflow:auto; padding:1px } #selLine.long{ font-size:24px }
+#editLine{ width:100%; height:46px; font-size:22px; padding:0 12px; background:var(--deep); border:1px solid var(--line2); border-radius:6px }
+#why{ margin-top:4px; min-height:20px; color:var(--dim) } #why.warn{ color:var(--warn) }
+.btns{ display:flex; flex-wrap:wrap; gap:8px }
+#slotCheck{ flex:1 1 0; min-height:110px; max-height:400px; position:relative }
+#fine{ flex:none; display:flex; flex-wrap:wrap; align-items:center; gap:8px 22px; min-height:40px }
+#fine>b{ font-size:18px; font-weight:600; min-width:50px }
+.nudge{ display:inline-flex; align-items:center; gap:8px }
+.nudge input{ width:84px; height:34px; text-align:center; font-size:16px; font-variant-numeric:tabular-nums; background:transparent; border:1px solid transparent; border-radius:6px } .nudge input:hover,.nudge input:focus{ border-color:var(--line2); background:var(--deep) }
+#nSaid{ flex:1 1 240px; max-width:420px } #nSaid input{ flex:1; width:0; min-height:34px; text-align:left; border-color:var(--line2); background:var(--deep) } #saidFrom{ color:var(--good) }
+
+/* the player */
+footer{ position:relative; margin-top:16px; padding:14px 24px; background:var(--card); display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px }
+#btnPlay{ min-width:128px } #clock{ font-size:20px; min-width:76px }
+footer .acts{ margin-left:auto; display:flex; flex-wrap:wrap; justify-content:flex-end; gap:12px 14px }
+#btnTap,#btnNext{ min-width:190px; font-size:16px } #btnTap{ touch-action:none; user-select:none } #btnGood{ min-width:170px }
+.pop{ position:absolute; left:24px; bottom:calc(100% + 8px); z-index:20; width:min(700px,calc(100% - 48px)); max-height:calc(60vh/var(--z)); overflow:auto; background:var(--raise);
+  border:1px solid var(--line2); border-radius:8px; padding:18px 20px; display:flex; flex-wrap:wrap; gap:20px 32px; box-shadow:0 12px 32px rgba(0,0,0,.5) }
+.pop .stack{ flex:1 1 230px; gap:14px } .pop label.vol{ display:flex; align-items:center; gap:12px } .pop .vol span{ width:48px } .pop .vol input{ flex:1; min-width:0 }
+.pop dl{ flex:1 1 300px; margin:0; display:grid; grid-template-columns:auto 1fr; gap:7px 14px; align-items:center; font-size:13px } .pop dd{ margin:0 }
+.modal{ position:fixed; inset:0; z-index:40; background:rgba(5,8,11,.72); display:flex; align-items:center; justify-content:center }
+.modal .box{ background:var(--raise); border:1px solid var(--line2); border-radius:10px; padding:22px 24px; max-width:460px; display:flex; flex-direction:column; gap:14px } .modal h2{ font-size:17px }
+#calNum{ font-size:28px; font-weight:600; color:var(--accent); min-height:39px }
+#curLine,#selLine{ scrollbar-width:none }
+@media (max-width:896px){ #btnUndo kbd,#btnEnd kbd,#btnLine kbd,#btnPlay kbd{ display:none } footer{ gap:10px 12px !important } footer .acts{ gap:10px !important } #btnPlay{ min-width:86px !important; padding:0 12px } #clock{ min-width:62px !important } #speed button{ padding:0 9px } #btnPop{ padding:0 10px } #btnTap,#btnNext,#btnGood{ min-width:150px !important } }
+@media (max-width:608px){                      /* half a screen or less: the page scrolls, the player stays in reach */
+  .app{ height:auto; min-height:100% } main{ flex:1 0 auto !important; padding-bottom:16px }
+  #stepText,#stepCheck{ flex-direction:column } .side,#lines{ flex:0 0 auto } #list{ flex:none; max-height:190px } .textedit{ flex:0 0 380px } #one{ flex:0 0 auto }
+  #slotCheck{ flex:0 0 220px } #stage{ flex:0 0 250px } #autoLines{ flex:0 0 320px } footer{ position:sticky; bottom:0; z-index:15 }
+}
+body[data-step="text"] #btnPlay kbd{ display:none }
+/* the start screen */
+#start{ position:fixed; inset:0; z-index:50; background:var(--bg); display:flex; overflow:auto; padding:24px }
+#start .box{ margin:auto; width:100%; max-width:520px; display:flex; flex-direction:column; gap:16px }
+#start h1{ font-size:28px; font-weight:600 } #start #startPick{ align-self:flex-start; margin-top:8px }
+#start ol{ margin:12px 0 0; padding:0 0 0 20px; display:grid; gap:8px; color:var(--dim) } #start li b{ color:var(--fg); margin-right:6px }
+#start .bad{ color:var(--bad) } #start.over{ box-shadow:inset 0 0 0 3px var(--accent) }
+</style>
+</head>
+<body data-step="text">
+<div id="start"><div class="box">
+  <h1>Sync Lyrics</h1>
+  <p>Put the lyrics of a song in time, syllable by syllable. Tap along, or let the computer listen to the singer.</p>
+  <button type="button" class="b go big" id="startPick">Open a .feedpak song</button>
+  <p class="small dim" id="startMsg" role="status">or drop the file anywhere on this page</p>
+  <ol><li><b>Text</b> Type, paste or correct the lyrics and split the words into syllables.</li>
+    <li><b>Timing</b> Tap Space on every syllable, or press Time it for me.</li>
+    <li><b>Check</b> Go through the lines that need a look, then save the song.</li></ol>
+  <p class="small dim">Your song is opened and saved on your own computer. Nothing is uploaded.</p>
+  <input type="file" id="startFile" accept=".feedpak" hidden>
+</div></div>
+<div class="app">
+  <header id="top">
+    <div class="who"><h1 id="title">Sync Lyrics</h1><div class="sub dim small" id="sub">Loading…</div></div>
+    <nav class="steps" aria-label="Steps" id="steps">
+      <button type="button" data-step="text"><b>Text</b><span id="noteText"></span></button>
+      <button type="button" data-step="timing"><b>Timing</b><span id="noteTiming"></span></button>
+      <button type="button" data-step="check"><b>Check</b><span id="noteCheck"></span></button>
+    </nav>
+    <div class="keep"><span class="dim small" id="saveNote" role="status"></span>
+      <button type="button" class="b edge" id="btnOpen" title="Your work on this song is kept in this browser">Open another song</button>
+      <button type="button" class="b go" id="btnSave" title="Write the lyrics into the song's .feedpak">Save to pack</button></div>
+  </header>
+
+  <div class="notice" id="notice" role="alert" hidden><span id="noticeText"></span>
+    <button type="button" class="b edge" id="noticeA" hidden></button><button type="button" class="b edge" id="noticeB" hidden></button>
+    <button type="button" class="b edge" id="noticeOk">Close</button></div>
+
+  <div id="songwrap"><div id="song"><canvas id="ov"></canvas>
+    <input type="range" id="seek" min="0" max="1" step="any" value="0" aria-label="Position in the song"><span id="head" aria-hidden="true"></span></div></div>
+
+  <main id="stepText">
+    <div class="textedit"><div id="gutter" aria-hidden="true"></div>
+      <div class="paper"><textarea id="text" aria-label="Lyrics, one sung line per row" spellcheck="false" wrap="off" placeholder="Type or paste the lyrics here, one sung line per row"></textarea><div id="marks" aria-hidden="true"></div></div></div>
+    <aside class="side">
+      <div><h2>One sung line per row</h2><p class="dim">Put a hyphen between syllables: ke-ka-sih. Words you leave alone keep their timing.</p></div>
+      <div class="stack">
+        <button type="button" class="b edge" id="btnAuto" title="Splits the words that have no hyphen yet. A timed word keeps its time, shared by its syllables">Split words into syllables</button>
+        <button type="button" class="b edge" id="btnImport" title="A JSON file: timed syllables (a pack's lyrics.json), a Sync Lyrics session, LRCLib lyrics, or a list of lines">Import lyrics from a file</button>
+        <input type="file" id="importFile" accept=".json,application/json" hidden>
+        <span class="small" id="textNote" role="status" style="min-height:20px;color:var(--good)"></span>
+      </div>
+      <label class="tick"><input type="checkbox" id="sameLines"><span><b>Change repeated lines together</b><span class="dim small" id="sameNote"></span></span></label>
+      <div class="stack" style="border-top:1px solid var(--line);padding-top:16px">
+        <div><h2>Sung differently</h2><p class="dim">Underlined words are sung as something else than they are written. Point at one to see or change it.</p></div>
+        <button type="button" class="b edge" id="btnSaid" title="For a number, a name or a short form, such as OMG: write how it is sung. The computer then listens for that">Set it for the word at the cursor</button>
+        <div class="legend" style="margin:0"><span><i class="ul"></i>Found by the computer</span><span><i class="ul own"></i>Set by you</span></div>
+      </div>
+      <div class="legend"><span><i class="dot ok"></i>Has timing</span><span><i class="dot"></i>Not timed yet</span><span><i class="rule"></i>About 30 characters, the suggested length</span></div>
+    </aside>
+    <div id="saidPop" role="dialog" aria-label="How this word is sung" hidden><label><span class="dim small">Sung as</span><input id="saidIn" autocomplete="off" spellcheck="false" placeholder="as it is written"></label><div class="small" id="saidNote"></div><div id="saidWays"></div></div>
+  </main>
+
+  <main id="stepTiming">
+    <div class="bar"><div class="seg" role="group" aria-label="How to time the lyrics" id="way"><button type="button" data-w="tap">Tap along</button><button type="button" data-w="auto">Time it for me</button></div>
+      <span class="dim" id="lineNote"></span></div>
+    <div id="stage"><div id="prevLine"></div><div id="curLine"></div><div id="nextLine"></div><div class="dim small" id="stageHint"></div></div>
+    <div id="slotTiming"><canvas id="tl" aria-label="Close-up of the voice with the timed syllables"></canvas></div>
+    <div id="auto" hidden>
+      <div id="autoIdle"><h2>Time every syllable for me</h2><p class="dim" id="autoText"></p><button type="button" class="b go big" id="btnMerge">Start</button></div>
+      <div id="autoRun" hidden>
+        <div class="hd"><div role="status"><div id="mergeStage"></div><div class="dim" id="mergeNow"></div></div><span class="num" id="mergePct"></span>
+          <button type="button" class="b edge" id="mergeStop">Stop and keep my timing<kbd>Esc</kbd></button></div>
+        <div class="track"><div id="mergeBar"></div></div>
+        <div id="autoLines"></div>
+      </div>
+    </div>
+  </main>
+
+  <main id="stepCheck">
+    <div id="lines"><div class="seg" role="group" aria-label="Which lines to list" id="filter"><button type="button" data-f="bad"></button><button type="button" data-f="all"></button></div>
+      <div id="list"></div></div>
+    <section id="one" aria-label="Selected line">
+      <div class="top"><div class="words"><div id="selLine"></div><input id="editLine" aria-label="Words of this line, with hyphens between syllables" spellcheck="false" hidden><div id="why"></div></div>
+        <div class="btns"><button type="button" class="b edge" id="btnEdit">Edit words</button><button type="button" class="b edge" id="btnRetap">Tap this line again</button></div></div>
+      <div id="slotCheck"></div>
+      <div id="fine"><b id="selText"></b>
+        <span class="nudge" id="nStart"><label class="dim" for="inspT">Start</label><button type="button" class="b edge sq" data-n="start" data-by="-10" aria-label="Start 10 milliseconds earlier">−</button><input id="inspT" autocomplete="off"><button type="button" class="b edge sq" data-n="start" data-by="10" aria-label="Start 10 milliseconds later">+</button></span>
+        <span class="nudge" id="nEnd"><label class="dim" for="inspE">End</label><button type="button" class="b edge sq" data-n="end" data-by="-10" aria-label="End 10 milliseconds earlier">−</button><input id="inspE" autocomplete="off"><button type="button" class="b edge sq" data-n="end" data-by="10" aria-label="End 10 milliseconds later">+</button></span>
+        <button type="button" class="b go" id="btnPlace"></button>
+        <span class="nudge" id="nSaid"><label class="dim" for="inspS">Sung as</label><input id="inspS" autocomplete="off" spellcheck="false" placeholder="as it is written"></span>
+        <span class="btns" id="again"><button type="button" class="b go" id="btnAgain" title="Fits this line to the song again, with the word as you wrote it">Time this word again</button><button type="button" class="b flat" id="btnBack"></button></span><span class="small" id="saidFrom" role="status"></span>
+        <span class="btns" id="clears"><button type="button" class="b flat" id="btnClear" title="Take this syllable's time away">Clear time</button><button type="button" class="b flat" id="btnClearAfter" title="Take the time away from this syllable and everything after it">Clear from here on</button></span>
+      </div>
+    </section>
+  </main>
+
+  <footer id="player">
+    <button type="button" class="b big" id="btnPlay"><span>Play</span><kbd>Enter</kbd></button>
+    <span class="num" id="clock">0:00.0</span>
+    <div class="seg" role="group" aria-label="Speed" id="speed"><button type="button" data-r="1">100%</button><button type="button" data-r="0.85">85%</button><button type="button" data-r="0.7">70%</button><button type="button" data-r="0.5">50%</button></div>
+    <button type="button" class="b edge" id="btnPop" aria-expanded="false">Sound and keys</button>
+    <div class="acts">
+      <button type="button" class="b edge big" id="btnUndo">Undo<kbd>Backspace</kbd></button>
+      <button type="button" class="b edge big" id="btnEnd" title="Ends the syllable being sung, before a break">End note<kbd>S</kbd></button>
+      <button type="button" class="b edge big" id="btnLine">Play this line<kbd>R</kbd></button>
+      <button type="button" class="b go big" id="btnTap"><span>Tap</span><kbd>Space</kbd></button>
+      <button type="button" class="b go big" id="btnNext"></button>
+      <button type="button" class="b go big" id="btnGood"></button>
+    </div>
+    <div class="pop" id="pop" role="dialog" aria-label="Sound and keys" hidden>
+      <div class="stack">
+        <label class="vol"><span>Voice</span><input type="range" id="volV" min="0" max="1" step="0.05" value="1"></label>
+        <label class="vol" id="bandRow"><span>Band</span><input type="range" id="volB" min="0" max="1" step="0.05" value="0.6"></label>
+        <label class="tick"><input type="checkbox" id="hold"><span>Hold Space for as long as each syllable lasts</span></label>
+        <div class="bar" style="flex-wrap:nowrap"><span>Tap delay: <span id="offsetLbl" class="num">0 ms</span></span><button type="button" class="b edge" id="btnCal" title="Measures how late you tap, against the song's beat">Measure my delay</button></div>
+      </div>
+      <dl>
+        <dt><kbd>Space</kbd></dt><dd>Tap the next syllable (Timing)</dd>
+        <dt><kbd>S</kbd></dt><dd>End the note (Timing)</dd>
+        <dt><kbd>Enter</kbd></dt><dd>Play or pause</dd>
+        <dt><kbd>R</kbd></dt><dd>Play the selected line again</dd>
+        <dt><kbd>← →</kbd></dt><dd>Jump 2 seconds, with Shift 5 seconds</dd>
+        <dt><kbd>↑ ↓</kbd></dt><dd>Previous or next syllable</dd>
+        <dt><kbd>, .</kbd></dt><dd>Move the start 10 ms, with Shift 50 ms</dd>
+        <dt><kbd>; '</kbd></dt><dd>Move the end 10 ms, with Shift 50 ms</dd>
+        <dt><kbd>Backspace</kbd></dt><dd>Undo</dd>
+        <dt><kbd>1 – 4</kbd></dt><dd>Speed 100, 85, 70 or 50%</dd>
+        <dt><kbd>H</kbd></dt><dd>Hold Space on or off</dd>
+        <dt>Close-up</dt><dd>Drag a syllable or its edges. Click to jump (in Check: beside the syllables), drag to move along, wheel to zoom.</dd>
+      </dl>
+    </div>
+  </footer>
+</div>
+
+<div class="modal" id="calModal" role="dialog" aria-label="Measure my tap delay" hidden><div class="box">
+  <h2>Measure my tap delay</h2>
+  <p class="dim" id="calMsg"></p><div id="calNum" class="num"></div>
+  <div class="btns"><button type="button" id="calStart" class="b go">Start</button><button type="button" id="calCancel" class="b edge">Cancel</button></div>
+</div></div>
+<audio id="vox" preload="auto"></audio>
+
+<script src="web.js"></script>
+<script>
+"use strict";
+/* Sync Lyrics. Three steps on one song: Text (the words), Timing (tap along, or
+   let the computer do it) and Check (the lines that need a look, one at a time).
+   All of them work on S.lines; there is nothing to "apply" in between. */
+const $ = id => document.getElementById(id);
+const vox = $("vox");
+const S = {
+  info: null, lines: [], flat: [], bad: new Set(), reasons: [],
+  step: "text", way: "tap", filter: "bad",
+  cursor: 0,        // the syllable the next tap times
+  armed: false,     // the user picked a timed syllable to tap again from
+  open: -1,         // the syllable being held: it ends at the next tap, or at S
+  sel: -1, editing: false,
+  mode: "tap", offset: 0, rate: 1, history: [], saved: true,
+  peaks: [], peakRate: 100,
+  span: 6, viewT0: null,       // Timing's close-up: follows the playhead, holds still while paused
+  cSpan: 4, cT0: 0,            // Check's close-up: fitted to the selected line while paused or playing just that line
+  slid: null, slideAt: 0,      // ... and sliding along like Timing's while the song plays: where it is now, since when
+  drag: null, cal: null, holdDown: false, stopAt: null, playIdx: -1, live: false, tapNow: "", paint: true, followed: -1,
+  base: null,       // the lyrics as they were when the Text step was opened: timings are carried from here
+};
+const plural = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;
+const setHtml = (el, h) => { if (el._h !== h) { el._h = h; el.innerHTML = h; } };
+const setText = (el, s) => { if (el._t !== s) { el._t = s; el.textContent = s; } };
+
+// ── lyric model ───────────────────────────────────────────────────────────
+function textToLines(text) {
+  return text.split(/\r?\n/)
+    .map(l => l.replace(/\[[^\]]*\]/g, " ").trim())
+    .filter(l => l && !l.startsWith("#"))
+    .map(l => ({ syls: l.split(/\s+/).flatMap(word => {
+      const parts = word.split("-").filter(Boolean);
+      return parts.map((p, i) => ({ text: p, cont: i < parts.length - 1, t: null, d: null }));
+    }) }))
+    .filter(l => l.syls.length);
+}
+/* ── importing lyrics from a JSON file ──────────────────────────────────────
+   What a JSON file of lyrics can hold, and how each becomes the sheet:
+     [{t, d, w}, ...]            timed syllables, the pack's own lyrics.json
+                                 ("-" joins a word, "+" ends a line); timings kept
+     {lines: [{syls}]}           a Sync Lyrics session
+     {syncedLyrics: "[mm:ss.xx] line"}  LRCLib: each line timed at its start
+     {plainLyrics: "..."}        LRCLib, untimed
+     ["a line", "next line"]     plain lines, untimed
+     {lyrics | tokens | data: ...} any of the above, wrapped */
+function lrcToLines(text) {
+  const out = [];
+  for (const row of String(text).split(/\r?\n/)) {
+    const m = row.match(/^\s*\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)$/);
+    if (!m || !m[3].trim()) continue;
+    const lines = textToLines(m[3]);
+    if (!lines.length) continue;
+    lines[0].syls[0].t = +m[1] * 60 + +m[2];         // the line's start: its first syllable
+    out.push(lines[0]);
+  }
+  return out;
+}
+function linesFromJson(d, depth = 0) {
+  if (depth > 3 || d == null) return null;
+  if (Array.isArray(d)) {
+    if (!d.length) return null;
+    if (d.some(x => x && typeof x === "object" && "w" in x)) return tokensToLines(d);
+    if (d.some(x => x && typeof x === "object" && Array.isArray(x.syls))) return cleanLines(d);
+    if (d.every(x => typeof x === "string")) return textToLines(d.join("\n"));
+    return null;
+  }
+  if (typeof d !== "object") return typeof d === "string" ? textToLines(d) : null;
+  if (Array.isArray(d.lines) && d.lines.some(l => l && Array.isArray(l.syls))) return cleanLines(d.lines);
+  if (typeof d.syncedLyrics === "string" && d.syncedLyrics.trim()) return lrcToLines(d.syncedLyrics);
+  if (typeof d.plainLyrics === "string" && d.plainLyrics.trim()) return textToLines(d.plainLyrics);
+  for (const k of ["lyrics", "tokens", "data", "lines"]) {
+    const got = linesFromJson(d[k], depth + 1);
+    if (got && got.length) return got;
+  }
+  return null;
+}
+function linesToText(lines) {
+  return lines.map(l => l.syls.map(s => s.text + (s.cont ? "-" : " ")).join("").trim()).join("\n");
+}
+const numOrNull = v => (typeof v === "number" && isFinite(v) && v >= 0) ? v : null;
+function tokensToLines(tokens) {
+  const lines = []; let cur = [];
+  for (const tk of (Array.isArray(tokens) ? tokens : [])) {
+    if (!tk || typeof tk !== "object") continue;                 // not a token: skip it
+    let w = String(tk.w ?? ""); let end = false, cont = false;
+    if (w.endsWith("+")) { end = true; w = w.slice(0, -1); }
+    if (w.endsWith("-")) { cont = true; w = w.slice(0, -1); }
+    w = w.trim();
+    if (w) cur.push({ text: w, cont, t: numOrNull(tk.t), d: numOrNull(tk.d) });
+    if (end && cur.length) { cur[cur.length - 1].cont = false; lines.push({ syls: cur }); cur = []; }
+  }
+  if (cur.length) lines.push({ syls: cur });
+  return lines;
+}
+/* the words of a line, each as its syllables */
+const wordsOf = l => { const out = []; let w = null; l.syls.forEach(s => { if (!w) out.push(w = []); w.push(s); if (!s.cont) w = null; }); return out; };
+const wordText = w => w.map(s => s.text).join("");
+/* How a word is sung when that is not as it is written (2004, OMG), kept with its first syllable:
+     said   what the user set
+     auto   what the computer found for a number that it timed; AS_WRITTEN when it heard it as it stands */
+const AS_WRITTEN = "as written";
+const sungAs = w => w[0].said || (w[0].auto !== AS_WRITTEN && w[0].auto) || "";
+const cleanSaid = t => String(t ?? "").replace(/[-{}\[\]\s]+/g, " ").trim().slice(0, 200);
+const keepSaid = s => ({ ...(s.said ? { said: cleanSaid(s.said) } : {}), ...(s.auto ? { auto: cleanSaid(s.auto) } : {}) });
+/* the pack keeps them beside its lyrics: [{word: its number among the timed words, w, said, auto?}] */
+function saidList() {
+  const out = []; let n = 0;
+  for (const w of S.lines.flatMap(wordsOf)) {
+    if (w.every(s => s.t == null)) continue;
+    const { said, auto } = w[0]; if (said || auto) out.push({ word: n, w: wordText(w), said: said || auto, ...(said ? {} : { auto: true }) });
+    n++;
+  }
+  return out;
+}
+function giveSaid(lines, list) {
+  const words = lines.flatMap(wordsOf);
+  for (const x of Array.isArray(list) ? list : []) {
+    const w = [0, 1, -1, 2, -2].map(d => words[+x?.word + d]).find(w => w && wordText(w) === String(x.w)), said = cleanSaid(x?.said);
+    if (w && said) w[0][x.auto ? "auto" : "said"] = said;
+  }
+  return lines;
+}
+/* a saved session, cleaned the same way */
+function cleanLines(lines) {
+  return (Array.isArray(lines) ? lines : []).map(l => ({
+    syls: (Array.isArray(l?.syls) ? l.syls : [])
+      .filter(s => s && typeof s === "object" && String(s.text ?? "").trim())
+      .map(s => ({ text: String(s.text).trim(), cont: !!s.cont, t: numOrNull(s.t), d: numOrNull(s.d), ...keepSaid(s) })),
+    ...(typeof l?.why === "string" && l.why ? { why: l.why } : {}),
+  })).filter(l => l.syls.length);
+}
+
+// ── broken lyrics ─────────────────────────────────────────────────────────
+// The usual damage is lyrics that lost their line ends: the whole song arrives
+// as one line. A line is "too long to be a sung line" past these limits.
+const LINE_MAX_W = 90, LINE_MAX_SYL = 40;
+const charW = ch => /[\u1100-\u115f\u2e80-\ua4cf\uac00-\ud7a3\uf900-\ufaff\ufe30-\ufe4f\uff00-\uff60\uffe0-\uffe6]/.test(ch) ? 2 : 1;
+const textW = str => { let n = 0; for (const ch of str) n += charW(ch); return n; };
+const lineW = l => l.syls.reduce((n, sy) => n + textW(sy.text) + (sy.cont ? 0 : 1), 0);
+function lyricProblem(lines) {
+  const bad = lines.filter(l => lineW(l) > LINE_MAX_W || l.syls.length > LINE_MAX_SYL);
+  if (!bad.length) return null;
+  return { lines: lines.length, bad: bad.length, worst: Math.max(...bad.map(l => l.syls.length)) };
+}
+const normText = str => str.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+/* Rebuild the lines from a plain lyric sheet that has the same words: walk the
+   syllables and cut a line wherever the sheet does. Word boundaries of the
+   sheet also restore the "this syllable continues the word" marks. Returns
+   null unless the words match exactly. */
+function relineFromText(flat, refText) {
+  const ref = String(refText || "").split(/\r?\n/)
+    .map(l => l.replace(/\[[^\]]*\]/g, " ").trim()).filter(l => l && !l.startsWith("#"))
+    .map(l => l.split(/\s+/).map(normText).filter(Boolean)).filter(w => w.length);
+  if (!ref.length) return null;
+  const a = flat.map(sy => normText(sy.text));
+  if (a.join("") !== ref.map(w => w.join("")).join("")) return null;
+  const out = []; let i = 0;
+  for (const words of ref) {
+    const ends = new Set(); let total = 0;
+    for (const w of words) { total += w.length; ends.add(total); }
+    let got = 0; const syls = [];
+    while (got < total && i < flat.length) {
+      const sy = flat[i]; got += a[i].length; i++;
+      syls.push({ text: sy.text, cont: !ends.has(got), t: sy.t, d: sy.d });
+    }
+    if (got !== total || !syls.length) return null;
+    syls[syls.length - 1].cont = false;
+    out.push({ syls });
+  }
+  for (; i < flat.length; i++) {                                 // closing punctuation left over
+    if (a[i]) return null;
+    out[out.length - 1].syls.push({ text: flat[i].text, cont: false, t: flat[i].t, d: flat[i].d });
+  }
+  return out;
+}
+/* No sheet to go by: cut at pauses, and where a line is getting long at the
+   next capital letter, bracket or sentence end. Lyrics timed a line at a time
+   give every word of a line the same length, so there a change of length is
+   the line break. */
+function relineByPauses(flat) {
+  let same = 0, pairs = 0;
+  for (let i = 1; i < flat.length; i++) {
+    if (flat[i].d == null || flat[i - 1].d == null) continue;
+    pairs++; if (Math.abs(flat[i].d - flat[i - 1].d) < 0.002) same++;
+  }
+  const lineTimed = pairs > 10 && same / pairs > 0.6;
+  const out = []; let cur = [], w = 0;
+  const push = () => { if (cur.length) { cur[cur.length - 1].cont = false; out.push({ syls: cur }); cur = []; w = 0; } };
+  flat.forEach((sy, i) => {
+    const p = flat[i - 1];
+    if (p && !p.cont && cur.length) {
+      const gap = (sy.t != null && p.t != null) ? sy.t - (p.t + (p.d ?? 0)) : 0;
+      const turn = /^[A-Z「『(（\[]/.test(sy.text) || /[.!?。！？」』)）\]]$/.test(p.text);
+      const dChange = lineTimed && sy.d != null && p.d != null && Math.abs(sy.d - p.d) >= 0.002;
+      if (gap > 1.2 || dChange || (w >= 24 && (gap > 0.3 || turn)) || w >= 44) push();
+    }
+    cur.push({ text: sy.text, cont: sy.cont, t: sy.t, d: sy.d });
+    w += textW(sy.text) + (sy.cont ? 0 : 1);
+  });
+  push();
+  return out;
+}
+function rebuildFlat() {
+  S.flat = [];
+  S.lines.forEach((l, li) => l.syls.forEach((s, si) => { s.li = li; s.si = si; s.fi = S.flat.length; S.flat.push(s); }));
+}
+function linesToTokens() {
+  const out = [];
+  for (const l of S.lines) {
+    const timed = l.syls.filter(s => s.t != null);
+    timed.forEach((s, k) => {
+      let d = s.d;
+      if (d == null) {
+        const nxt = S.flat.slice(S.flat.indexOf(s) + 1).find(x => x.t != null);
+        d = nxt ? Math.min(nxt.t - s.t, 1.5) : 0.4;
+      }
+      const lineEnd = k === timed.length - 1;
+      // a line can end mid-word when the rest of the word isn't timed yet;
+      // "+" must not follow "-", so the line end wins
+      out.push({ t: +s.t.toFixed(3), d: +Math.max(0.03, d).toFixed(3),
+                 w: s.text + (s.cont && !lineEnd ? "-" : "") + (lineEnd ? "+" : "") });
+    });
+  }
+  return out.sort((a, b) => a.t - b.t);
+}
+// ── identical lines ──────────────────────────────────────────────────────
+// Two lines are identical when their words are, ignoring case, spacing and
+// where the syllables are split. A repeated chorus is the usual case.
+const lineKey = str => str.toLowerCase().replace(/-/g, "").replace(/[^\p{L}\p{N}']+/gu, " ").trim();
+const keyOfLine = l => lineKey(linesToText([l]));
+/* Pair the lines of the old and the new text: equal lines by a longest common
+   subsequence, the lines between two equal ones by position. Returns
+   [oldIndex, newIndex] for every line that was changed in place. */
+function changedPairs(oldKeys, newKeys) {
+  const n = oldKeys.length, m = newKeys.length;
+  const L = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--)
+    L[i][j] = oldKeys[i] === newKeys[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const pairs = [], same = new Map();
+  let i = 0, j = 0, gi = 0, gj = 0;
+  const flush = (ie, je) => { for (let k = 0; gi + k < ie && gj + k < je; k++) pairs.push([gi + k, gj + k]); };
+  while (i < n && j < m) {
+    if (oldKeys[i] === newKeys[j]) { flush(i, j); same.set(j, i); i++; j++; gi = i; gj = j; }
+    else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++;
+  }
+  flush(n, m);
+  return { pairs, same };
+}
+// carry timings across a text edit: longest common subsequence on syllable text
+function carryTimings(oldFlat, newLines) {
+  const nf = newLines.flatMap(l => l.syls);
+  const a = oldFlat.map(s => s.text.toLowerCase()), b = nf.map(s => s.text.toLowerCase());
+  const n = a.length, m = b.length;
+  const L = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--)
+    L[i][j] = a[i] === b[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  let i = 0, j = 0, kept = 0;
+  while (i < n && j < m) {
+    if (a[i] === b[j]) { nf[j].t = oldFlat[i].t; nf[j].d = oldFlat[i].d; if (nf[j].t != null) kept++; i++; j++; }
+    else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++;
+  }
+  return kept + carryWords(oldFlat, newLines);
+}
+/* A word that stays as it was keeps its times, also where one of its syllables is a word elsewhere; one that is only
+   split differently (away, a-way) has its time shared out over its syllables by length */
+function carryWords(oldFlat, newLines) {
+  const words = flat => { const out = []; let w = null; flat.forEach(s => { if (!w) out.push(w = { syls: [], key: "" }); w.syls.push(s); w.key += s.text.toLowerCase(); if (!s.cont) w = null; }); return out; };
+  const a = words(oldFlat), b = newLines.flatMap(l => words(l.syls)), n = a.length, m = b.length, cut = w => w.syls.map(s => s.text.toLowerCase()).join("-");
+  const L = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = a[i].key === b[j].key ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  let i = 0, j = 0, shared = 0;
+  while (i < n && j < m) {
+    if (a[i].key !== b[j].key) { if (L[i + 1][j] >= L[i][j + 1]) i++; else j++; continue; }
+    const from = a[i++].syls, to = b[j++].syls;
+    Object.assign(to[0], keepSaid(from[0]));
+    if (cut({ syls: from }) === cut({ syls: to })) { to.forEach((s, k) => { if (s.t == null && from[k].t != null) shared++; s.t = from[k].t; s.d = from[k].d; }); continue; }
+    if (from.some(s => s.t == null)) continue;
+    const last = from[from.length - 1], t0 = from[0].t, t1 = Math.max(t0 + 0.03 * to.length, last.t + (last.d ?? 0.25));
+    const len = to.map(s => Math.max(1, normText(s.text).length)), tot = len.reduce((x, y) => x + y, 0); let t = t0;
+    to.forEach((s, k) => { const d = (t1 - t0) * len[k] / tot; if (s.t == null) shared++; s.t = +t.toFixed(3); s.d = +Math.max(0.03, d).toFixed(3); t += d; });
+  }
+  return shared;
+}
+
+// ── helpers ───────────────────────────────────────────────────────────────
+const mmss = t => t == null ? "–" : `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+const fmtT = (t, dec = 2) => { const u = Math.round(t * 10 ** dec) / 10 ** dec, m = Math.floor(u / 60); return `${m}:${(u - m * 60).toFixed(dec).padStart(dec ? 3 + dec : 2, "0")}`; };
+const parseT = str => { const m = String(str).trim().replace(",", ".").match(/^(?:(\d+):)?(\d+(?:\.\d+)?)$/); return m ? (+m[1] || 0) * 60 + +m[2] : null; };
+const escapeHtml = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const say = l => l ? l.syls.map(s => s.text + (s.cont ? "" : " ")).join("").trim() : "";
+const lineStart = li => { let n = 0; for (let k = 0; k < li; k++) n += S.lines[k].syls.length; return n; };
+const now = () => vox.currentTime;
+const tapTime = () => Math.max(0, now() - S.offset / 1000);
+const firstUntimed = () => { const k = S.flat.findIndex(s => s.t == null); return k < 0 ? S.flat.length : k; };
+const timedCount = () => S.flat.reduce((n, s) => n + (s.t != null), 0);
+const packLines = lines => lines.map(l => ({ syls: l.syls.map(({ text, cont, t, d, said, auto }) => ({ text, cont, t, d, ...(said ? { said } : {}), ...(auto ? { auto } : {}) })), ...(l.why ? { why: l.why } : {}) }));
+
+function markDirty() {
+  S.saved = false; S.touched = true;
+  clearTimeout(markDirty.tm); markDirty.tm = setTimeout(saveProject, 1200);
+}
+async function saveProject() {
+  if (!S.lines.length || M.on) return;         // an emptied text box, or timings half-way through "Time it for me", are not worth remembering
+  try {
+    await WEB.fetch("/api/project", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ lines: packLines(S.lines), offset: S.offset, mode: S.mode, cursor: S.cursor }) });
+  } catch (e) { /* project autosave is best-effort */ }
+}
+function notice(html, cls = "", a = null, b = null, close = "Close") {
+  $("noticeText").innerHTML = html;
+  $("notice").className = "notice " + cls;
+  [["noticeA", a], ["noticeB", b]].forEach(([id, x]) => { $(id).hidden = !x; if (x) { $(id).textContent = x[0]; $(id).onclick = x[1]; } });
+  $("noticeOk").textContent = close;
+  $("notice").hidden = false;
+}
+const closeNotice = () => { $("notice").hidden = true; };
+$("noticeOk").onclick = closeNotice;
+
+// ── undo ──────────────────────────────────────────────────────────────────
+function push() {
+  S.history.push(JSON.stringify({ lines: packLines(S.lines), cursor: S.cursor, open: S.open, sel: S.sel, armed: S.armed }));
+  if (S.history.length > 300) S.history.shift();
+}
+function undo() {
+  const h = S.history.pop(); if (!h || M.on) return;
+  const o = JSON.parse(h);
+  S.lines = o.lines; rebuildFlat(); S.editing = false;
+  Object.assign(S, { cursor: o.cursor, open: o.open, sel: o.sel, armed: o.armed });
+  textFromLines(); markDirty(); S.saved = sameAsPack();
+  if (S.step === "check" && S.flat[S.sel]) fit(S.flat[S.sel].li);
+  render();
+}
+
+// ── marking ───────────────────────────────────────────────────────────────
+/* A held syllable ends at `t`, and never later than the next timed one starts. */
+function closeOpen(t) {
+  const s = S.flat[S.open]; S.open = -1;
+  if (!s || s.t == null) return;
+  const nx = S.flat.slice(S.flat.indexOf(s) + 1).find(x => x.t != null && x.t > s.t);
+  if (nx) t = Math.min(t, nx.t);
+  s.d = Math.max(0.03, t - s.t);
+}
+/* The playhead went elsewhere, or the step changed: a syllable still held gets
+   a plain length when the time since it started says nothing. */
+function settleOpen() {
+  if (S.open < 0) return;
+  const s = S.flat[S.open], held = tapTime() - (s?.t ?? 0);
+  closeOpen(held > 0.03 && held < 6 ? tapTime() : (s?.t ?? 0) + 0.4);
+}
+/* What Space does right now:
+     tap   the next untimed syllable is due (or one was picked to tap again)
+     wait  the run-up: the playhead is just before the last timed syllable
+     go    untimed syllables exist, but elsewhere in the song
+     done  everything is timed */
+function tapState() {
+  const c = S.cursor, s = S.flat[c];
+  if (!S.flat.length) return "none";
+  if (!s || (s.t != null && !S.armed)) return S.flat.some(x => x.t == null) ? "go" : "done";
+  if (S.armed) return "tap";
+  const t = now();
+  let p = null, q = null;
+  for (let k = c - 1; k >= 0 && !p; k--) if (S.flat[k].t != null) p = S.flat[k];
+  for (let k = c + 1; k < S.flat.length && !q; k++) if (S.flat[k].t != null) q = S.flat[k];
+  if (q && t >= q.t) return "go";
+  if (!p || t >= p.t - 0.02) return "tap";
+  return t >= p.t - 2.6 ? "wait" : "go";
+}
+function markNext() {
+  push();
+  const t = tapTime();
+  if (S.open >= 0) closeOpen(t);
+  const s = S.flat[S.cursor];
+  s.t = t; s.d = null; delete S.lines[s.li].why;
+  S.open = S.sel = S.cursor; S.cursor++;
+  if (!S.armed) while (S.cursor < S.flat.length && S.flat[S.cursor].t != null) S.cursor++;
+  if (S.cursor >= S.flat.length) { S.armed = false; S.cursor = firstUntimed(); }
+  markDirty(); render();
+}
+function markStop() {
+  if (S.open < 0) return;
+  push(); closeOpen(tapTime());
+  markDirty(); render();
+}
+/* Space, or the Tap button. True when a syllable was started. */
+function doTap() {
+  const st = tapState();
+  if (st === "tap" || st === "wait") {
+    if (vox.paused) { play(); return false; }
+    if (st === "tap") { markNext(); return true; }
+    return false;
+  }
+  if (S.open >= 0) { markStop(); return false; }
+  if (st === "done" && vox.paused) { play(); return false; }     // nothing left to tap: just listen
+  if (st === "go") { S.cursor = firstUntimed(); S.armed = false; runUp(S.cursor); play(); render(); }
+  return false;
+}
+/* put the playhead 2 s before the syllable in front of syllable i */
+function runUp(i) {
+  let p = null;
+  for (let k = i - 1; k >= 0 && !p; k--) if (S.flat[k].t != null) p = S.flat[k];
+  seek(p ? p.t - 2 : 0);
+}
+function pickToTap(i) {                              // Timing: a syllable was clicked
+  if (!S.flat[i]) return;
+  settleOpen();
+  S.sel = S.cursor = i; S.armed = S.flat[i].t != null;
+  if (vox.paused) { if (S.armed) seek(S.flat[i].t - 1.5); else runUp(i); }
+  render();
+}
+function nudge(which, ms) {
+  const s = S.flat[S.sel]; if (!s || s.t == null) return;
+  push();
+  if (s.d == null) s.d = 0.25;
+  if (which === "start") { const end = s.t + s.d; s.t = Math.min(end - 0.03, Math.max(0, s.t + ms / 1000)); s.d = end - s.t; }
+  else s.d = Math.max(0.03, s.d + ms / 1000);
+  markDirty(); render();
+}
+
+// ── transport ─────────────────────────────────────────────────────────────
+// One <audio> element plays a 4-channel file (vocal L/R = ch 0-1, band L/R =
+// ch 2-3), so vocal and band share one clock and cannot drift apart. Web Audio
+// splits the channels back out for the two volume sliders.
+function buildGraph() {
+  if (S.ctx) return;
+  const ctx = S.ctx = new AudioContext();
+  const src = ctx.createMediaElementSource(vox);
+  const split = ctx.createChannelSplitter(4), merge = ctx.createChannelMerger(2);
+  S.gV = [ctx.createGain(), ctx.createGain()]; S.gB = [ctx.createGain(), ctx.createGain()];
+  src.connect(split);
+  split.connect(S.gV[0], 0); split.connect(S.gV[1], 1);
+  split.connect(S.gB[0], 2); split.connect(S.gB[1], 3);
+  S.gV[0].connect(merge, 0, 0); S.gV[1].connect(merge, 0, 1);
+  S.gB[0].connect(merge, 0, 0); S.gB[1].connect(merge, 0, 1);
+  merge.connect(ctx.destination);
+  applyVolumes();
+}
+function applyVolumes() {
+  if (!S.ctx) return;
+  const v = +$("volV").value, b = S.info?.has_band ? +$("volB").value : 0;
+  S.gV.forEach(g => g.gain.value = v); S.gB.forEach(g => g.gain.value = b);
+}
+function play(stopAt = null) { if (!vox.src) return; buildGraph(); S.ctx.resume(); S.stopAt = stopAt; if (vox.paused) S.slideAt = performance.now(); vox.play(); }
+function pause() { vox.pause(); }
+function toggle() { vox.paused ? play() : pause(); }
+function seek(t) {
+  settleOpen(); S.stopAt = null; S.followed = -1;
+  vox.currentTime = Math.max(0, Math.min(t, vox.duration || t));
+  if (vox.paused && (S.viewT0 == null || now() < S.viewT0 || now() > S.viewT0 + S.span)) freezeView();
+  S.paint = true;
+}
+function setRate(r) {
+  S.rate = r; vox.playbackRate = r; vox.preservesPitch = true;
+  $("speed").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.r === r));
+}
+function setMode(m) { S.mode = m; $("hold").checked = m === "hold"; S.holdDown = false; }
+function setOffset(ms) { S.offset = Math.round(ms); $("offsetLbl").textContent = `${S.offset} ms`; }
+
+// ── what needs a look ─────────────────────────────────────────────────────
+function sungIndex() {           // last syllable that has started by now
+  const t = now(); let k = -1;
+  for (let i = 0; i < S.flat.length; i++) { const s = S.flat[i]; if (s.t != null && s.t <= t) k = i; }
+  return k;
+}
+function orderConflicts() {
+  const bad = new Set(); let prev = null;
+  S.flat.forEach((s, i) => { if (s.t == null) return; if (prev != null && s.t < S.flat[prev].t - 1e-6) bad.add(i); prev = i; });
+  return bad;
+}
+const NOT_TIMED = "Not timed yet";
+/* why a line is on the "To check" list, or "" */
+function reasonOf(l) {
+  const none = l.syls.filter(s => s.t == null);
+  if (none.length === l.syls.length) return NOT_TIMED;
+  if (none.length) return none.length === 1 ? `“${none[0].text}” has no time` : `${none.length} syllables have no time`;
+  const b = l.syls.find(s => S.bad.has(s.fi));
+  if (b) return `“${b.text}” starts before the syllable in front of it`;
+  if (/^Not sure about /.test(l.why || "")) return l.why;
+  return l.why ? "Placed by guess, not heard clearly" : "";
+}
+/* a guess can be waved through; a missing or misplaced syllable has to be fixed */
+const isHard = li => { const l = S.lines[li]; return !!l && l.syls.some(s => s.t == null || S.bad.has(s.fi)); };
+function lineSpan(li) {
+  const ys = S.lines[li]?.syls.filter(s => s.t != null) || [];
+  return ys.length ? [Math.min(...ys.map(s => s.t)), Math.max(...ys.map(s => s.t + (s.d ?? 0.25)))] : null;
+}
+
+// ── steps ─────────────────────────────────────────────────────────────────
+function go(step, { li = null, at = true } = {}) {
+  if (M.on) return;
+  if (S.editing) commitEdit();
+  if (S.step === "text" && step !== "text") { saidClose(); S.base = null; }
+  settleOpen(); S.armed = false; S.stopAt = null;
+  if (step !== S.step && !vox.paused) pause();
+  S.step = step; document.body.dataset.step = step;
+  $("pop").hidden = true; $("btnPop").setAttribute("aria-expanded", "false");
+  S.cursor = firstUntimed();
+  if (step === "text") { textFromLines(); S.base = packLines(S.lines); $("textNote").textContent = ""; }
+  if (step === "timing") { $("slotTiming").append(cv); if (at && S.cursor < S.flat.length) runUp(S.cursor); freezeView(); }
+  if (step === "check") {
+    $("slotCheck").append(cv);
+    S.bad = orderConflicts(); S.reasons = S.lines.map(reasonOf);
+    const first = S.reasons.findIndex(Boolean);
+    S.filter = first >= 0 ? "bad" : "all";
+    if (S.lines.length) pickLine(li ?? Math.max(0, first));
+  }
+  resize(); render();
+}
+$("steps").onclick = e => { const b = e.target.closest("button"); if (b) go(b.dataset.step); };
+$("way").onclick = e => { const b = e.target.closest("button"); if (!b || M.on) return; S.way = b.dataset.w; if (S.way === "auto") { pause(); settleOpen(); } render(); resize(); };
+
+// ── drawing the page ──────────────────────────────────────────────────────
+const sylBtn = (s, cls, title = "") => `<button type="button" class="syl ${cls}${s.cont ? " cont" : ""}" data-i="${s.fi}"${title ? ` title="${title}"` : ""}>${escapeHtml(s.text)}</button>`;
+/* a line, with how a word is sung small above it */
+const lineHtml = (l, btn) => wordsOf(l).map(w => { const a = sungAs(w), b = w.map(btn).join(""); return a ? `<span class="w"><i>${escapeHtml(a)}</i>${b}</span>` : b; }).join("");
+const plainHtml = l => l ? wordsOf(l).map(w => { const a = sungAs(w), b = escapeHtml(wordText(w)); return a ? `<span class="w"><i>${escapeHtml(a)}</i>${b}</span>` : b; }).join(" ") : "";
+function render() {
+  S.flat.forEach((s, i) => { s.fi = i; });
+  S.bad = orderConflicts(); S.reasons = S.lines.map(reasonOf);
+  S.playIdx = sungIndex(); S.tapNow = tapState();
+  const n = S.flat.length, timed = timedCount(), nBad = S.reasons.filter(Boolean).length, blank = S.reasons.filter(r => r === NOT_TIMED).length;
+  const later = blank > 3 || !timed;              // still to be timed: too early to speak of checking
+  const { step } = S, tap = step === "timing" && S.way === "tap", auto = step === "timing" && S.way === "auto";
+  setText($("noteText"), n ? plural(S.lines.length, "line") : "No lyrics yet");
+  setText($("noteTiming"), !n ? "–" : timed === n ? `All ${n} timed` : `${timed} of ${n} timed`);
+  setText($("noteCheck"), !n ? "–" : later ? "After timing" : nBad ? `${nBad} to check` : "All good");
+  $("noteCheck").className = nBad && !later ? "warn" : "";
+  $("steps").querySelectorAll("button").forEach(b => b.dataset.step === step ? b.setAttribute("aria-current", "step") : b.removeAttribute("aria-current"));
+  setText($("saveNote"), S.saving ? "Saving…" : S.saved ? (S.wasSaved ? WEB.saved : "") : "Not saved to the pack yet");
+  $("btnSave").disabled = S.saved || S.saving || M.on;
+  // the player's buttons belong to the step
+  const st = S.tapNow, show = (id, on) => { $(id).hidden = !on; };
+  show("btnUndo", tap || step === "check"); show("btnEnd", tap); show("btnLine", step === "check"); show("btnGood", step === "check");
+  show("btnTap", tap && (st !== "done" || S.open >= 0) && st !== "none");
+  show("btnNext", step === "text" || (step === "timing" && st === "done" && (auto || S.open < 0)));
+  $("btnUndo").disabled = !S.history.length; $("btnEnd").disabled = S.open < 0;
+  $("btnNext").disabled = !n; setText($("btnNext"), step === "text" && timed < n || !n ? "Continue to timing" : "Continue to check");
+  if (tap) setText($("btnTap").firstChild, st === "done" ? "End note" : st === "go" ? `Go to line ${(S.flat[firstUntimed()]?.li ?? 0) + 1}` : vox.paused ? "Play and tap" : "Tap");
+  if (step === "text") renderText();
+  if (step === "timing") renderTiming(tap, n, timed);
+  if (step === "check") renderCheck();
+  drawSong(); S.paint = true;
+}
+function renderText() {
+  gutterUpdate(); marksUpdate();
+  const seen = new Map(); S.lines.forEach(l => { const k = keyOfLine(l); if (k) seen.set(k, (seen.get(k) || 0) + 1); });
+  const r = [...seen.values()].filter(x => x > 1).length;
+  setText($("sameNote"), r ? `${plural(r, "line comes", "lines come")} back later in the song.` : "No line is repeated in this song.");
+}
+function renderTiming(tap, n, timed) {
+  $("way").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.w === S.way));
+  $("stage").hidden = $("slotTiming").hidden = !tap; $("auto").hidden = tap;
+  if (!tap) { setText($("lineNote"), ""); renderAuto(n, timed); return; }
+  // on stage: the line being tapped, else the line being sung
+  const st = S.tapNow, tapping = st === "tap" || st === "wait";
+  const at = tapping ? S.cursor : S.open >= 0 ? S.open : Math.max(0, S.playIdx);
+  const li = S.flat[at]?.li ?? 0, l = S.lines[li];
+  setText($("lineNote"), l ? `Line ${li + 1} of ${S.lines.length}` : "");
+  setHtml($("prevLine"), plainHtml(S.lines[li - 1])); setHtml($("nextLine"), plainHtml(S.lines[li + 1]));
+  $("curLine").classList.toggle("long", !!l && lineW(l) > 46);
+  setHtml($("curLine"), l ? lineHtml(l, s => sylBtn(s, tapping && s.fi === S.cursor ? "next" : s.fi === S.open || (s.fi === S.playIdx && S.live) ? "live" : s.t != null && s.fi <= S.playIdx ? "sung" : "", "Tap from here")) : "");
+  const nx = $("curLine").querySelector(".next,.live"); if (nx) { const c = $("curLine"); if (nx.offsetTop - c.offsetTop + nx.offsetHeight > c.scrollTop + c.clientHeight || nx.offsetTop - c.offsetTop < c.scrollTop) nx.scrollIntoView({ block: "nearest" }); }
+  setText($("stageHint"), !n ? "Add the lyrics in the Text step first." : st === "done" && S.open < 0 ? "Everything is timed. Click a syllable to tap again from there."
+    : tapping && vox.paused ? (S.mode === "hold" ? "Press Space to play, then hold Space for the length of every syllable." : "Press Space to play, then tap Space on every syllable as it is sung.") : "");
+}
+function renderAuto(n, timed) {
+  $("autoIdle").hidden = M.on; $("autoRun").hidden = !M.on;
+  if (!M.on) {
+    setText($("autoText"), !n ? "Add the lyrics in the Text step first." : `The computer listens to the singer and places all ${n} syllables.` +
+      (timed ? ` This replaces the ${timed} you have now, and Undo brings them back.` : "") + " Nothing is written to the pack until you save." + WEB.auto.text);
+    $("btnMerge").disabled = !n || !WEB.auto.ok; return;
+  }
+  setHtml($("autoLines"), `<section>${S.lines.map((l, li) => { const t = l.syls.find(s => s.t != null)?.t;
+    return `<div data-li="${li}" class="${t != null ? "done" : ""}"><span class="tm">${t != null ? mmss(t) : ""}</span><span>${l.syls.map(s => (M.hot.has(s.fi) ? `<span class="hot">${escapeHtml(s.text)}</span>` : escapeHtml(s.text)) + (s.cont ? "" : " ")).join("")}</span></div>`; }).join("")}</section>`);
+  const f = S.flat[M.focus]; if (f) $("autoLines").querySelector(`[data-li="${f.li}"]`)?.scrollIntoView({ block: "nearest" });
+}
+function renderCheck() {
+  const cur = S.flat[S.sel], li = cur?.li ?? -1, l = S.lines[li], bad = S.reasons.filter(Boolean).length;
+  const [fb, fa] = $("filter").children;
+  setText(fb, `To check: ${bad}`); setText(fa, `All lines: ${S.lines.length}`);
+  fb.setAttribute("aria-pressed", S.filter === "bad"); fa.setAttribute("aria-pressed", S.filter === "all");
+  setHtml($("list"), S.filter === "bad" && !bad
+    ? `<div id="listEmpty"><b>Nothing left to check</b>${S.lines.length ? "Play the song once more, or save it to the pack." : "Add the lyrics in the Text step first."}</div>`
+    : S.lines.map((x, k) => S.filter === "bad" && !S.reasons[k] ? "" :
+      `<button type="button" class="row" data-li="${k}" aria-pressed="${k === li}"><span class="tm">${mmss(x.syls.find(s => s.t != null)?.t)}</span><span class="tx"><b>${escapeHtml(say(x))}</b>${S.reasons[k] ? `<i>${escapeHtml(S.reasons[k])}</i>` : ""}</span></button>`).join(""));
+  $("one").style.visibility = l ? "" : "hidden";
+  for (const id of ["btnLine", "btnGood"]) $(id).disabled = !l;
+  if (!l) { setText($("btnGood"), "Next line"); return; }
+  $("selLine").hidden = S.editing; $("editLine").hidden = !S.editing;
+  $("selLine").classList.toggle("long", lineW(l) > 46);
+  setHtml($("selLine"), lineHtml(l, s => sylBtn(s, (s.t == null || S.bad.has(s.fi) ? "bad" : "done") + (s.fi === S.playIdx && S.live ? " live" : "") + (s.fi === S.sel ? " sel" : ""), "Double-click to play from here")));
+  setText($("why"), S.reasons[li] || "Nothing flagged in this line"); $("why").className = S.reasons[li] ? "warn" : "";
+  setText($("btnEdit"), S.editing ? "Done" : "Edit words");
+  const blank = S.reasons[li] === NOT_TIMED, ok = cur.t != null;
+  setText($("btnRetap"), blank ? "Tap this line" : "Tap this line again"); $("btnRetap").className = blank ? "b go" : "b edge";
+  setText($("selText"), cur.text);
+  $("nStart").hidden = $("nEnd").hidden = $("btnClear").hidden = !ok; $("btnPlace").hidden = ok || blank;
+  $("btnClearAfter").hidden = !S.flat.slice(S.sel).some(s => s.t != null);
+  const w = wordAt(S.sel), own = w[0].said, found = !own && sungAs(w);
+  if (document.activeElement !== $("inspS")) $("inspS").value = sungAs(w);
+  $("again").hidden = !own; $("btnAgain").disabled = S.again === true; setText($("btnAgain"), S.again === true ? "Timing it again" : "Time this word again"); setText($("btnBack"), w[0].auto || isNum(w) ? "Back to automatic" : "Sing it as written");
+  setText($("saidFrom"), S.again === w[0].fi ? "Timed again" : found ? "Found by the computer" : "");
+  if (ok) {
+    if (document.activeElement !== $("inspT")) $("inspT").value = fmtT(cur.t);
+    if (document.activeElement !== $("inspE")) $("inspE").value = fmtT(cur.t + (cur.d ?? 0.25));
+  } else { const k = untimedRun(S.sel).length; setText($("btnPlace"), k === 1 ? "Place it between its neighbours" : `Place these ${k} between their neighbours`); }
+  const others = S.reasons.some((r, k) => r && k !== li), hard = isHard(li), guess = !!l.why;
+  setText($("btnGood"), hard ? (others ? "Skip to next" : "Next line") : guess ? (others ? "Looks right, next" : "Looks right") : others ? "Next to check" : "Next line");
+  $("btnGood").className = hard ? "b edge big" : "b go big";
+}
+
+// ── the whole song, above every step ──────────────────────────────────────
+/* one of the page's own pixels in the graphs' pixels; at least one, so their labels stay readable */
+const ZOOM = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--z")) || 1;
+const pagePx = () => Math.max(1, devicePixelRatio * ZOOM);
+const ov = $("ov"), ox = ov.getContext("2d");
+const songLen = () => vox.duration || S.info?.duration || (S.peaks.length / S.peakRate) || 1;
+function drawSong() {
+  const W = ov.width, H = ov.height, dpr = pagePx(), D = songLen();
+  ox.clearRect(0, 0, W, H);
+  const mid = H * 0.36, amp = H * 0.29, per = S.peaks.length ? D * S.peakRate / W : 0;
+  ox.fillStyle = "#4d6a80";
+  for (let x = 0; x < W && per; x++) {
+    let p = 0; for (let k = Math.floor(x * per), e = Math.max(k + 1, Math.floor((x + 1) * per)); k < e; k++) p = Math.max(p, S.peaks[k] || 0);
+    const h = Math.max(dpr / 2, p * amp); ox.fillRect(x, mid - h, 1, h * 2);
+  }
+  S.lines.forEach((l, li) => { const sp = lineSpan(li); if (!sp) return;
+    ox.fillStyle = S.step === "check" && S.reasons[li] ? "#ffc861" : "#35c8a8";
+    ox.fillRect(sp[0] / D * W, H - 15 * dpr, Math.max(2 * dpr, (sp[1] - sp[0]) / D * W - dpr), 8 * dpr); });
+}
+$("seek").addEventListener("input", e => { S.armed = false; seek(+e.target.value * songLen()); render(); });
+
+// ── the close-up ──────────────────────────────────────────────────────────
+// The voice's waveform with the timed syllables on it. The blocks are edited in
+// place: drag one to move it, drag an edge to resize it. A click jumps there (in
+// Check a click on a block selects it), a drag beside the blocks moves the view;
+// the wheel zooms at the pointer.
+const cv = $("tl"), cx = cv.getContext("2d");
+const BAND = [0.3, 0.72];                                   // where the blocks are, as fractions of the height
+function resize() {
+  for (const c of [cv, ov]) { const r = c.getBoundingClientRect(); if (!r.width) continue;
+    const w = Math.round(r.width * devicePixelRatio), h = Math.round(r.height * devicePixelRatio);
+    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } }
+  drawSong(); S.paint = true;
+}
+function view() {
+  const W = cv.width, check = S.step === "check"; let span = S.span, t0;
+  if (!check) t0 = S.viewT0 != null && (vox.paused || S.drag) ? S.viewT0 : now() - span * 0.3;
+  else if (sliding()) {                                     // from the line's own view into Timing's, softly
+    const x = Math.min(1, (performance.now() - S.slideAt) / 600), k = x * x * (3 - 2 * x);
+    if (S.stopAt != null) span = S.cSpan;
+    t0 = S.cT0 + (now() - span * 0.3 - S.cT0) * k; span = S.cSpan + (span - S.cSpan) * k; S.slid = { t0, span };
+  } else {
+    if (S.slid) { S.cT0 = S.slid.t0; S.cSpan = S.slid.span; S.slid = null; }        // stopped: stay where it is
+    t0 = S.cT0; span = S.cSpan;
+  }
+  return { W, H: cv.height, t0, span, pps: W / span };
+}
+/* Check: does the view follow the playhead? Playing one line does not need it, unless it was zoomed past the edges */
+const sliding = () => S.step === "check" && !vox.paused && !S.drag && (S.stopAt == null || S.stopAt > S.cT0 + S.cSpan || now() < S.cT0);
+const setT0 = t => { if (S.step === "check") { S.cT0 = t; S.slid = null; } else S.viewT0 = t; S.paint = true; };
+function freezeView() { S.viewT0 = now() - S.span * 0.3; S.paint = true; }
+function fit(li) {                                          // Check: the whole line, with a little air
+  let sp = lineSpan(li);
+  if (!sp) {                                                // nothing timed in it: where it should be
+    const i = lineStart(li), p = S.flat.slice(0, i).reverse().find(s => s.t != null), q = S.flat.slice(i).find(s => s.t != null);
+    const a = p ? p.t + (p.d ?? 0.25) : q ? q.t - 3 : 0; sp = [a, Math.min(a + 8, Math.max(a + 2, q ? q.t : a + 3))];
+  }
+  S.cSpan = Math.max(3, sp[1] - sp[0] + 1); S.cT0 = sp[0] - (S.cSpan - (sp[1] - sp[0])) / 2; S.slid = null; S.paint = true;
+}
+const xOf = (t, v) => (t - v.t0) * v.pps;
+const tOf = (x, v) => v.t0 + x / v.pps;
+function sylBox(i, v) {
+  const s = S.flat[i], end = i === S.open ? Math.max(s.t + 0.03, now()) : s.t + (s.d ?? 0.25);
+  return [xOf(s.t, v), xOf(end, v)];
+}
+function drawTimeline() {
+  const v = view(), { W, H } = v, dpr = pagePx(), check = S.step === "check", selLi = S.flat[S.sel]?.li, still = check ? !S.slid : vox.paused;
+  cx.fillStyle = "#0a0f14"; cx.fillRect(0, 0, W, H);
+  // beats, and a time label every so often
+  for (const b of (S.info?.beats || [])) {
+    const x = xOf(b.time, v); if (x < -2 || x > W + 2) continue;
+    cx.fillStyle = b.measure >= 0 ? "#22323f" : "#141d25"; cx.fillRect(x, 0, dpr, H);
+  }
+  const step = [0.25, 0.5, 1, 2, 5, 10, 15, 30].find(st => st * v.pps >= 90 * dpr) || 60;
+  cx.font = `${11 * dpr}px "Segoe UI",system-ui,sans-serif`; cx.textBaseline = "middle"; cx.fillStyle = "#8a9dab";
+  for (let t = Math.max(0, Math.ceil(v.t0 / step) * step); t < v.t0 + v.span; t += step) cx.fillText(fmtT(t, step < 1 ? 2 : 0), xOf(t, v) + 4 * dpr, 10 * dpr);
+  const mid = H * (BAND[0] + BAND[1]) / 2, amp = H * 0.4;
+  cx.fillStyle = "#2f4555";
+  for (let x = 0; x < W; x += dpr) { const p = Math.max(0.012, S.peaks[Math.floor(tOf(x, v) * S.peakRate)] || 0); cx.fillRect(x, mid - p * amp, dpr, p * amp * 2); }
+  cx.font = `600 ${(check ? 14 : 13) * dpr}px "Segoe UI","Yu Gothic UI","Malgun Gothic",system-ui,sans-serif`;
+  const top = H * BAND[0], bh = H * (BAND[1] - BAND[0]);
+  const block = i => {
+    const s = S.flat[i]; if (s.t == null) return;
+    const [x0, x1] = sylBox(i, v); if (x1 < 0 || x0 > W) return;
+    const w = Math.max(2 * dpr, x1 - x0 - dpr), wrong = S.bad.has(i), sel = i === S.sel && still, mine = !check || s.li === selLi, rgb = wrong ? "255,200,97" : "53,200,168";
+    cx.fillStyle = sel ? (wrong ? "#7d6535" : "#1f7d6b") : `rgba(${rgb},${i === S.open || (i === S.playIdx && S.live) ? 0.6 : mine ? 0.38 : 0.14})`;
+    cx.fillRect(x0, top, w, bh);
+    cx.fillStyle = `rgb(${rgb})`; cx.globalAlpha = mine ? 1 : 0.4; cx.fillRect(x0, top, 2 * dpr, bh); cx.globalAlpha = 1;
+    if (sel) { cx.strokeStyle = "#7fd1ff"; cx.lineWidth = 2 * dpr; cx.strokeRect(x0 + dpr, top + dpr, Math.max(dpr, w - 2 * dpr), bh - 2 * dpr); }
+    if (w > 12 * dpr) { cx.save(); cx.beginPath(); cx.rect(x0, top, w - 2 * dpr, bh); cx.clip(); cx.fillStyle = mine ? "#d9e6ee" : "#8a9dab"; cx.fillText(s.text, x0 + 7 * dpr, mid); cx.restore(); }
+  };
+  S.flat.forEach((s, i) => { if (i !== S.sel) block(i); });
+  if (S.flat[S.sel]) block(S.sel);
+  cx.font = `${(check ? 14 : 12) * dpr}px "Segoe UI","Yu Gothic UI","Malgun Gothic",system-ui,sans-serif`;         // how a word is sung, above its block
+  for (let i = S.flat.length - 1, edge = W; i >= 0; i--) {
+    const s = S.flat[i], a = s.t != null && !S.flat[i - 1]?.cont ? sungAs([s]) : ""; if (!a) continue;
+    const x = xOf(s.t, v), w = Math.min(cx.measureText(a).width + 8 * dpr, edge - x); if (x > W || x + w < 0 || w < 12 * dpr) continue;
+    cx.save(); cx.beginPath(); cx.rect(x, top - 18 * dpr, w, 17 * dpr); cx.clip(); cx.fillStyle = "#0a0f14d0"; cx.fillRect(x, top - 18 * dpr, w, 17 * dpr);
+    cx.fillStyle = !check || s.li === selLi ? "#d9e6ee" : "#8a9dab"; cx.fillText(a, x + 2 * dpr, top - 9 * dpr); cx.restore(); edge = x - 4 * dpr;
+  }
+  cx.fillStyle = "#fff"; cx.fillRect(xOf(now(), v) - dpr, 0, 2 * dpr, H);
+}
+function hitSyllable(x, y, v) {
+  if (y < v.H * BAND[0] || y > v.H * BAND[1]) return null;
+  let best = null;
+  for (let i = 0; i < S.flat.length; i++) {
+    if (S.flat[i].t == null) continue;
+    const [x0, x1] = sylBox(i, v), w = x1 - x0;
+    // edge grab zone shrinks on narrow blocks so it never swallows the block
+    const edge = Math.min(7 * pagePx(), Math.max(1, w * 0.3));
+    if (x < x0 - edge || x > x1 + edge) continue;
+    const part = Math.abs(x - x0) <= edge ? "start" : Math.abs(x - x1) <= edge ? "end" : "body";
+    // the selected block is drawn on top, so it is also the first to be grabbed
+    const dist = (part === "body" ? 0 : Math.min(Math.abs(x - x0), Math.abs(x - x1))) - (i === S.sel ? 1000 : 0);
+    if (!best || dist < best.dist) best = { i, part, dist };
+  }
+  return best;
+}
+const ptr = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * devicePixelRatio, (e.clientY - r.top) * devicePixelRatio]; };
+cv.addEventListener("pointerdown", e => {
+  if (e.button || !S.flat.length) return;
+  const [x, y] = ptr(e), v = view(), wasPlaying = !vox.paused, stopAt = S.stopAt;
+  document.activeElement?.blur?.();
+  settleOpen(); if (S.step === "check") S.cSpan = v.span; setT0(v.t0);             // hold the view still while the button is down
+  if (wasPlaying) pause();
+  setT0(v.t0);
+  cv.setPointerCapture(e.pointerId);
+  const h = hitSyllable(x, y, v), base = { x0: x, moved: false, wasPlaying, stopAt, t0: v.t0 };
+  if (h) { const s = S.flat[h.i]; S.sel = h.i; S.editing = false; S.drag = { ...base, kind: h.part, i: h.i, t: s.t, d: s.d ?? 0.25 }; }
+  else S.drag = { ...base, kind: Math.abs(x - xOf(now(), v)) <= 7 * pagePx() ? "playhead" : "pan" };
+  render();
+});
+cv.addEventListener("pointermove", e => {
+  const D = S.drag, [x, y] = ptr(e), v = view(), dpr = pagePx();
+  if (!D) { const h = hitSyllable(x, y, v); cv.style.cursor = !h ? "pointer" : h.part === "body" ? "grab" : "ew-resize"; return; }
+  if (!D.moved && Math.abs(x - D.x0) < 3 * dpr) return;    // a click is not a drag
+  if (!D.moved) { D.moved = true; if (D.i != null) push(); }
+  const dt = (x - D.x0) / v.pps;
+  if (D.kind === "pan") { setT0(D.t0 - dt); return; }
+  if (D.kind === "playhead") { vox.currentTime = Math.max(0, Math.min(tOf(x, v), songLen())); S.paint = true; return; }
+  const s = S.flat[D.i];
+  if (D.kind === "body") { s.t = Math.max(0, D.t + dt); s.d = D.d; }
+  else if (D.kind === "start") { const end = D.t + D.d; s.t = Math.min(end - 0.03, Math.max(0, D.t + dt)); s.d = end - s.t; }
+  else s.d = Math.max(0.03, D.d + dt);
+  markDirty(); render();
+});
+const dragEnd = e => {
+  const D = S.drag; if (!D) return; S.drag = null;
+  if (!D.moved && (D.i == null || S.step === "timing")) { S.armed = false; const v = view(); vox.currentTime = Math.max(0, Math.min(tOf(ptr(e)[0], v), songLen())); }   // click: jump exactly here
+  if (!D.moved && D.i != null && S.step === "check" && !(D.wasPlaying && D.stopAt == null)) fit(S.flat[D.i].li);
+  if (D.wasPlaying) { S.followed = S.flat[S.sel]?.li ?? -1; play(D.stopAt); }
+  render();
+};
+cv.addEventListener("pointerup", dragEnd); cv.addEventListener("pointercancel", dragEnd);
+cv.addEventListener("wheel", e => {
+  e.preventDefault();
+  const [x] = ptr(e), v = view(), tc = tOf(x, v), sp = Math.min(60, Math.max(1.5, v.span * (e.deltaY > 0 ? 1.15 : 1 / 1.15)));
+  const own = S.step === "check" && !sliding();
+  if (own) S.cSpan = sp; else S.span = sp;
+  if (own || vox.paused) setT0(tc - (x / v.W) * sp);       // keep the time under the pointer still
+}, { passive: false });
+
+/* the line being sung: the next one takes over half a second early, but never before this one is over */
+function lineAt(t) {
+  let li = -1, end = -Infinity;
+  for (let j = 0; j < S.lines.length; j++) { const sp = lineSpan(j); if (!sp) continue;
+    if (t >= Math.max(sp[0] - 0.5, Math.min(end, sp[0]))) li = j; end = Math.max(end, sp[1]); }
+  return li;
+}
+
+// ── frame loop ────────────────────────────────────────────────────────────
+function frame() {
+  requestAnimationFrame(frame);
+  const t = now(), D = songLen();
+  if (S.stopAt != null && t >= S.stopAt) { S.stopAt = null; pause(); }
+  setText($("clock"), fmtT(t, 1));
+  const pct = (100 * t / D).toFixed(2) + "%"; if ($("head").style.left !== pct) { $("head").style.left = pct; $("seek").value = t / D; }
+  if (S.step === "text" && vox.paused && !S.paint) return;
+  if (S.open >= 0 && !vox.paused) {                 // a held syllable ends where the next timed one starts
+    const nx = S.flat[S.open + 1]; if (nx && nx.t != null && !S.armed && t >= nx.t && nx.t > S.flat[S.open].t) { closeOpen(nx.t); markDirty(); render(); }
+  }
+  const k = sungIndex(), s = S.flat[k], live = !!s && t <= s.t + (k === S.open ? 99 : s.d ?? 0.4);      // paused too: the syllable under the playhead keeps its box
+  if (k !== S.playIdx || live !== S.live || tapState() !== S.tapNow) { S.live = live; render(); }
+  if (S.step === "check" && !vox.paused && S.stopAt == null && !S.drag && !S.editing) {     // Check follows the song line by line
+    const cur = S.flat[S.sel]?.li ?? -1, was = S.followed >= 0 ? S.followed : cur, sp = was >= 0 && S.lines[was] ? lineSpan(was) : null;
+    let li = lineAt(t); if (sp && li < was && t >= sp[0] - 0.5) li = was;                  // the run-up to a picked line belongs to it
+    if (li >= 0 && li !== S.followed) { S.followed = li; if (cur !== li) { S.sel = lineStart(li); render(); showRow(); } }
+  }
+  if (!vox.paused || S.paint) { S.paint = false; if (S.step !== "text" && !(S.step === "timing" && S.way === "auto")) drawTimeline(); }
+}
+
+// ── Check ─────────────────────────────────────────────────────────────────
+function showRow() { $("list").querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: "nearest" }); }
+function pickLine(li, { move = true } = {}) {
+  const l = S.lines[li]; if (!l) return;
+  if (S.editing) S.editing = false;
+  const at = lineStart(li), k = l.syls.findIndex((s, j) => s.t == null || S.bad.has(at + j));
+  S.sel = at + Math.max(0, k); fit(li);
+  if (move) { const once = S.stopAt != null; const sp = lineSpan(li); seek((sp ? sp[0] : S.cT0 + 0.5) - 0.4); if (once) pause(); S.followed = li; }
+  render(); showRow();
+}
+function playLine() {
+  const li = S.flat[S.sel]?.li, sp = lineSpan(li); if (li == null) return;
+  const [a, b] = sp || [S.cT0 + 0.5, S.cT0 + S.cSpan]; seek(a - 0.4); play(b + 0.3);
+}
+/* "Looks right" waves a guess through, then the next line that needs a look */
+function good() {
+  const li = S.flat[S.sel]?.li; if (li == null) return;
+  if (S.editing) commitEdit();
+  if (S.lines[li].why && !isHard(li)) { push(); delete S.lines[li].why; markDirty(); render(); }
+  const left = S.reasons.map((r, k) => r && k !== li ? k : -1).filter(k => k >= 0);
+  if (left.length) pickLine(left.find(k => k > li) ?? left[0]);
+  else if (S.filter === "all" || !S.reasons[li]) pickLine((li + 1) % S.lines.length);
+}
+/* the untimed syllables around i, within its line */
+function untimedRun(i) {
+  const s = S.flat[i], out = []; if (!s || s.t != null) return out;
+  let a = i; while (a > 0 && S.flat[a - 1].li === s.li && S.flat[a - 1].t == null) a--;
+  for (let k = a; k < S.flat.length && S.flat[k].li === s.li && S.flat[k].t == null; k++) out.push(k);
+  return out;
+}
+/* Give a run of untimed syllables the room between its neighbours, shared out
+   by length. At the start or the end of a line the room is the silence between
+   two lines, so there they get an ordinary length next to the syllable they
+   belong to. */
+function placeRun() {
+  const run = untimedRun(S.sel); if (!run.length) return;
+  const li = S.flat[run[0]].li, own = s => s && s.li === li && s.t != null ? s : null;
+  const pAny = S.flat.slice(0, run[0]).reverse().find(s => s.t != null), nAny = S.flat.slice(run[run.length - 1] + 1).find(s => s.t != null);
+  const p = own(S.flat[run[0] - 1]), n = own(S.flat[run[run.length - 1] + 1]);
+  if (!p && !n) return;
+  push();
+  const len = run.map(k => Math.max(1, normText(S.flat[k].text).length)), tot = len.reduce((x, y) => x + y, 0);
+  let a, b;
+  if (p && p.d == null) p.d = 0.25;
+  if (p) a = p.t + p.d; if (n) b = n.t;
+  if (p && n) {
+    if (b - a < 0.08 * run.length && n.t > p.t) {            // sung without a break: the one before gives up its share
+      const lp = Math.max(1, normText(p.text).length); a = p.t + (n.t - p.t) * lp / (lp + tot); p.d = Math.max(0.03, a - p.t);
+    }
+  } else if (p) b = Math.min(a + 0.3 * run.length, Math.max(a + 0.06 * run.length, nAny ? nAny.t : Infinity));
+  else a = Math.max(b - 0.3 * run.length, Math.min(b - 0.06 * run.length, pAny ? pAny.t + (pAny.d ?? 0.25) : 0), 0);
+  const w = Math.max(0.03 * run.length, b - a); let t = a;
+  run.forEach((k, j) => { const d = w * len[j] / tot; S.flat[k].t = +t.toFixed(3); S.flat[k].d = +Math.max(0.03, d).toFixed(3); t += d; });
+  markDirty(); fit(li); render();
+}
+/* change the words of one line in place; with "Change repeated lines together"
+   on, the lines that say the same change with it */
+function commitEdit() {
+  const li = S.flat[S.sel]?.li, old = S.lines[li]; S.editing = false;
+  const made = textToLines($("editLine").value)[0];
+  if (!old || !made || linesToText([made]) === linesToText([old])) { render(); return; }
+  push();
+  const key = keyOfLine(old), together = $("sameLines").checked; let n = 0;
+  S.lines = S.lines.map((l, k) => {
+    if (k !== li && !(together && key && keyOfLine(l) === key)) return l;
+    const x = textToLines($("editLine").value)[0]; carryTimings(l.syls, [x]); if (l.why) x.why = l.why; if (k !== li) n++;
+    return x;
+  });
+  rebuildFlat(); textFromLines();
+  const at = lineStart(li), j = S.lines[li].syls.findIndex(s => s.t == null); S.sel = at + Math.max(0, j); S.cursor = firstUntimed();
+  if (n) notice(`Also changed ${plural(n, "identical line")}.`);
+  markDirty(); fit(li); render();
+}
+$("filter").onclick = e => { const b = e.target.closest("button"); if (b) { S.filter = b.dataset.f; render(); showRow(); } };
+$("list").onclick = e => { const b = e.target.closest(".row"); if (b) pickLine(+b.dataset.li); };
+$("selLine").onclick = e => { const b = e.target.closest(".syl"); if (!b) return; S.sel = +b.dataset.i; const s = S.flat[S.sel];
+  if (e.detail >= 2 && s.t != null) { seek(s.t - 0.3); S.followed = s.li; play(); } render(); };
+$("btnEdit").onclick = () => { if (S.editing) { commitEdit(); return; } const l = S.lines[S.flat[S.sel]?.li]; if (!l) return; S.editing = true; $("editLine").value = linesToText([l]); render(); $("editLine").focus(); };
+$("editLine").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); commitEdit(); } else if (e.key === "Escape") { S.editing = false; render(); } e.stopPropagation(); };
+$("btnRetap").onclick = () => {
+  const li = S.flat[S.sel]?.li, l = S.lines[li]; if (!l) return;
+  if (S.editing) commitEdit();
+  const sp = lineSpan(li), start = lineStart(li);
+  if (sp) push();
+  S.lines[li].syls.forEach(s => { s.t = s.d = null; }); delete S.lines[li].why; if (sp) markDirty();
+  S.way = "tap"; go("timing", { at: false });
+  S.cursor = start; S.sel = start;
+  if (sp) seek(sp[0] - 2); else runUp(start);
+  freezeView(); render();
+};
+$("btnPlace").onclick = placeRun;
+$("btnLine").onclick = playLine;
+$("btnGood").onclick = good;
+$("fine").addEventListener("click", e => { const b = e.target.closest("[data-n]"); if (b) nudge(b.dataset.n, +b.dataset.by * (e.shiftKey ? 5 : 1)); });
+$("btnClear").onclick = () => { const s = S.flat[S.sel]; if (!s || s.t == null) return; push(); s.t = s.d = null; S.cursor = firstUntimed(); markDirty(); render(); };
+$("btnClearAfter").onclick = () => { if (S.sel < 0) return; push(); for (let i = S.sel; i < S.flat.length; i++) S.flat[i].t = S.flat[i].d = null; S.cursor = firstUntimed(); markDirty(); render(); };
+function typedTime(el, which) {
+  el.onchange = () => { const s = S.flat[S.sel], v = parseT(el.value); if (!s || s.t == null || v == null) { el.blur(); render(); return; }
+    const end = s.t + (s.d ?? 0.25); push();
+    if (which === "start") { s.t = Math.min(v, songLen()); s.d = Math.max(0.03, end - s.t); } else s.d = Math.max(0.03, v - s.t);
+    el.blur(); markDirty(); render(); };
+  el.onkeydown = e => { if (e.key === "Enter") el.blur(); if (e.key === "Escape") { el.value = ""; el.blur(); render(); } };
+}
+typedTime($("inspT"), "start"); typedTime($("inspE"), "end");
+
+// ── words that are sung as something else than they are written ───────────
+const isNum = w => /[\d&½]/.test(wordText(w));
+const wordAt = i => { const s = S.flat[i]; return s && wordsOf(S.lines[s.li]).find(w => w.includes(s)); };
+/* i: a syllable of the word. No text, or what it is anyway, takes the user's own away. With "Change repeated lines
+   together" on, the lines that say the same are sung the same. Returns how many of those there were, or -1: no change */
+function setSaid(i, text) {
+  const w = wordAt(i); if (!w) return -1;
+  const own = normText(wordText(w)); let said = cleanSaid(text);
+  if (said === w[0].auto || normText(said) === own) said = "";
+  if ((w[0].said || "") === said) return -1;
+  push(); S.again = null;
+  const l = S.lines[w[0].li], k = wordsOf(l).findIndex(x => x[0] === w[0]), key = keyOfLine(l);
+  const same = $("sameLines").checked && key ? S.lines.filter(x => x !== l && keyOfLine(x) === key).map(x => wordsOf(x)[k]).filter(x => x && normText(wordText(x)) === own) : [];
+  for (const [s] of [w, ...same]) if (said) s.said = said; else delete s.said;
+  if (S.base) S.base = packLines(S.lines);
+  markDirty(); S.saved = sameAsPack(); render();
+  return same.length;
+}
+/* the usual ways to say a number, in the languages of its line; asked once for the lyrics as they are */
+const WAYS = { text: null, lines: null };
+async function waysOf(w) {
+  const text = S.lines.map(say).join("\n"), t = wordText(w).match(REF_WORD);
+  if (!isNum(w) || t?.length !== 1) return [];
+  if (WAYS.text !== text) { WAYS.text = text; WAYS.lines = WEB.fetch("/api/readings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, lang: S.info.language || "" }) }).then(r => r.json()).then(r => r.lines || []).catch(() => []); }
+  return (await WAYS.lines)[w[0].li]?.[t[0]] || [];
+}
+/* the pop-up at a word in the Text step: opens when it is pointed at, stays while it is used */
+const SP = { i: -1, on: false, timer: 0 };
+const saidMark = () => $("marks").querySelector(`u[data-i="${SP.i}"]`);
+function saidOpen(i, focus = false) {
+  clearTimeout(SP.timer); SP.i = i; SP.on = true; marksUpdate(); $("saidIn").value = sungAs(wordAt(i)); $("saidPop").hidden = false; saidFill(); if (focus) { $("saidIn").focus(); $("saidIn").select(); }
+}
+function saidClose() {
+  clearTimeout(SP.timer); if (!SP.on) return;
+  const i = SP.i; SP.on = false; SP.i = -1; $("saidPop").hidden = true;
+  if (wordAt(i) && $("saidIn").value !== sungAs(wordAt(i))) saidSet(i, $("saidIn").value); else marksUpdate();
+}
+function saidSet(i, text) { const n = setSaid(i, text); if (n > 0) textNote(`Also set in ${plural(n, "identical line")}.`); }
+async function saidFill() {
+  const i = SP.i, w = wordAt(i); if (!w) { saidClose(); return; }
+  const { said, auto } = w[0], now = sungAs(w);
+  setText($("saidNote"), said ? "Set by you. The next timing uses it." : now ? "Found by the computer: it fits the song best" : auto ? "The computer heard it as it is written" : isNum(w) ? "The computer finds this out when it times the song" : "Write how it is sung, such as “oh em gee” for OMG");
+  $("saidNote").className = "small" + (said ? " mine" : now ? "" : " dim");
+  const draw = ways => { setHtml($("saidWays"), [...(ways.length ? [`<span class="dim small">${now ? "Other ways" : "Ways"} to sing it</span>`] : []), ...ways.map(x => `<button type="button" data-w="${escapeHtml(x)}">${escapeHtml(x)}</button>`),
+    ...(said ? [`<button type="button" data-w="">${auto || isNum(w) ? "Back to automatic" : "Sing it as written"}</button>`] : [])].join("")); saidPlace(); };
+  draw([]);
+  const ways = (await waysOf(w)).filter(x => x !== now).slice(0, 5);
+  if (SP.on && SP.i === i && sungAs(wordAt(i) || w) === now) draw(ways);
+}
+function saidPlace(moved = false) {                         // under the word, or above it where there is no room; gone when the word is scrolled away
+  const u = saidMark(), box = $("saidPop"), m = $("stepText"); if (!u) return;
+  if (moved) { const a = u.getBoundingClientRect(), b = $("text").getBoundingClientRect(); if (a.bottom < b.top || a.top > b.bottom || a.right < b.left || a.left > b.right) { saidClose(); return; } }
+  const o = m.getBoundingClientRect(), k = o.width / m.offsetWidth || 1, r = u.getBoundingClientRect(), h = box.offsetHeight, up = (r.top - o.top) / k - 6 - h, down = (r.bottom - o.top) / k + 4;
+  box.style.left = `${Math.max(8, Math.min((r.left - o.left) / k - 12, m.offsetWidth - box.offsetWidth - 8))}px`;
+  box.style.top = `${down + h > m.offsetHeight && up > 0 ? up : down}px`;
+}
+const saidLeave = () => { clearTimeout(SP.timer); if (SP.on && document.activeElement !== $("saidIn")) SP.timer = setTimeout(saidClose, 300); };
+$("text").addEventListener("pointermove", e => {
+  if (e.buttons || document.activeElement === $("saidIn")) return;
+  const u = [...$("marks").querySelectorAll("u")].find(u => { const r = u.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top - 2 && e.clientY <= r.bottom + 4; });
+  if (!u) { if (SP.on) { if (!SP.away) { SP.away = true; saidLeave(); } } else clearTimeout(SP.timer); SP.over = null; return; }
+  SP.away = false; if (SP.on && +u.dataset.i === SP.i) { clearTimeout(SP.timer); return; }
+  if (SP.over === u.dataset.i) return;
+  SP.over = u.dataset.i; clearTimeout(SP.timer); SP.timer = setTimeout(() => { if (SP.over === u.dataset.i) { saidClose(); saidOpen(+u.dataset.i); } }, 120);
+});
+$("text").addEventListener("pointerleave", () => { SP.over = null; if (!SP.on) clearTimeout(SP.timer); else { SP.away = true; saidLeave(); } });
+$("saidPop").addEventListener("pointerenter", () => { SP.away = false; clearTimeout(SP.timer); });
+$("saidPop").addEventListener("pointerleave", saidLeave);
+$("saidIn").onblur = e => { if (SP.on && !$("saidPop").contains(e.relatedTarget) && !$("saidPop").matches(":hover")) saidClose(); };
+$("saidIn").onchange = () => { if (SP.on) { saidSet(SP.i, $("saidIn").value); if (SP.on) { $("saidIn").value = sungAs(wordAt(SP.i)); saidFill(); } } };
+$("saidPop").onkeydown = e => {
+  if (e.key === "Escape") { $("saidIn").value = sungAs(wordAt(SP.i)); saidClose(); $("text").focus(); }
+  else if (e.key === "Enter" && e.target === $("saidIn")) { saidClose(); $("text").focus(); }
+  else return;
+  e.preventDefault(); e.stopPropagation();
+};
+$("saidWays").onclick = e => { const b = e.target.closest("button"); if (!b) return; saidSet(SP.i, b.dataset.w); $("saidIn").value = sungAs(wordAt(SP.i)); saidFill(); };
+$("btnSaid").onclick = () => {
+  const T = $("text"), rows = T.value.split("\n"), r = caretRow(T), col = T.selectionStart - rows.slice(0, r).reduce((n, x) => n + x.length + 1, 0), at = rowWords(rows[r] || "");
+  let j = at.findIndex(([a, b]) => col >= a && col <= b); if (j < 0) j = at.findIndex(([a]) => a > col); if (j < 0) j = at.length - 1;
+  const w = j >= 0 && wordsOf(S.lines[rows.slice(0, r).filter(isRow).length])[j];
+  if (w) { const y = 14 + r * 30; if (y < T.scrollTop || y + 30 > T.scrollTop + T.clientHeight) { T.scrollTop = y - T.clientHeight / 3; marksMove(); } saidOpen(w[0].fi, true); } else textNote("Put the cursor in a word first.", true);
+};
+/* Check: the same for the selected word. Its line is then fitted to the song again, in the room between the lines
+   beside it; the line's other words stay where they are unless they turn out to be somewhere else */
+$("inspS").onchange = () => { const n = setSaid(S.sel, $("inspS").value); $("inspS").value = sungAs(wordAt(S.sel)); if (n > 0) notice(`Also set in ${plural(n, "identical line")}.`); };
+$("inspS").onkeydown = e => { if (e.key === "Enter") $("inspS").blur(); if (e.key === "Escape") { $("inspS").value = sungAs(wordAt(S.sel)); $("inspS").blur(); } };
+async function retime(pushed = false) {
+  const w = wordAt(S.sel), li = w?.[0].li, map = mergeMap(), r = map.refLine.indexOf(li); if (r < 0 || S.again === true) return;
+  const at = lineStart(li), syls = S.lines[li].syls, sp = lineSpan(li), len = s => s.d ?? 0.25;
+  const p = S.flat.slice(0, at).filter(s => s.t != null).pop(), q = S.flat.slice(at + syls.length).find(s => s.t != null);
+  let from = p ? p.t + len(p) : 0, to = q ? q.t : songLen();
+  if (sp) { from = Math.max(Math.min(from, sp[0]), sp[0] - 3); to = Math.min(to, sp[1] + 3); }
+  const was = JSON.stringify(packLines(S.lines)); S.again = true; render();
+  const x = await WEB.fetch("/api/retime", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text: sheetText(map), line: r, from, to, lang: S.info.language || "" }) }).then(x => x.json()).catch(e => ({ error: String(e) }));
+  S.again = null;
+  if (JSON.stringify(packLines(S.lines)) !== was) { render(); return; }                        // changed meanwhile
+  if (x.listen) { if (!pushed) notice("<b>The computer has not listened to this song yet.</b> Let it time the whole song once. After that, one word takes a moment.", "warn", ["Go to Time it for me", () => { closeNotice(); S.way = "auto"; go("timing"); }]); render(); return; }
+  const got = x.tokens && tokensToWords(x.tokens)[0];
+  if (!got) { notice(x.room ? "<b>It was not timed again.</b> The words of this line do not fit between the lines beside it." : `<b>It was not timed again.</b> ${escapeHtml(x.error || "")}`, "warn"); render(); return; }
+  if (!pushed) push();
+  const old = syls.map(s => [s.t, s.d]), mine = new Set(w);
+  got.forEach((y, wi) => { const pw = map.byRef.get(`${r}:${wi}`); if (pw) { pw.got.set(`${r}:${wi}`, y); mergeFill(pw); } });
+  const all = syls.map(s => [s.t, s.d]);
+  for (const o of wordsOf(S.lines[li])) { const k = o.map(s => syls.indexOf(s)); if (!mine.has(o[0]) && k.every(j => old[j][0] != null && Math.abs(old[j][0] - all[j][0]) < 0.12)) k.forEach(j => { [syls[j].t, syls[j].d] = old[j]; }); }
+  if (syls.some((s, k) => k && s.t < syls[k - 1].t)) syls.forEach((s, k) => { [s.t, s.d] = all[k]; });
+  syls.forEach((s, k) => { const nx = syls[k + 1]; if (nx?.t != null && s.t + s.d > nx.t) s.d = Math.max(0.03, nx.t - s.t); });
+  const z = syls[syls.length - 1]; if (q && z.t != null && z.t + z.d > q.t) z.d = Math.max(0.03, q.t - z.t);
+  delete S.lines[li].why; if (x.info?.check_lines?.length) S.lines[li].why = String(x.info.check_lines[0].why || "placed from the lyrics");
+  takeNumbers(x.info?.numbers, map.byRef);
+  S.again = w[0].fi; markDirty(); fit(li); render();
+}
+$("btnAgain").onclick = () => retime();
+$("btnBack").onclick = () => { const w = wordAt(S.sel); if (w?.[0].said) { setSaid(S.sel, ""); retime(true); } };
+
+// ── Text ──────────────────────────────────────────────────────────────────
+const isRow = r => textToLines(r).length > 0;
+/* Identical lines, live: while you type in a line, every line that was
+   identical to it when you started on it changes with it, key by key. The
+   copies are fixed when the edit on a line starts, so a line that only happens
+   to match half-way through your typing is never dragged along. Their line
+   numbers light up while they follow. */
+const LIVE = { rows: null, line: -1, linked: [] };
+const rowKey = r => lineKey(r.replace(/\[[^\]]*\]/g, " "));
+const caretRow = t => t.value.slice(0, t.selectionStart).split("\n").length - 1;
+/* line numbers beside the text, each with a dot: is all of the line timed? */
+function gutterUpdate() {
+  let k = -1; const on = new Set(LIVE.line >= 0 && LIVE.linked.length ? [LIVE.line, ...LIVE.linked] : []);
+  setHtml($("gutter"), $("text").value.split("\n").map((r, i) => { if (!isRow(r)) return '<div class="none"><i></i></div>'; k++;
+    return `<div${on.has(i) ? ' class="lk"' : ""}>${k + 1}<i${S.lines[k]?.syls.every(s => s.t != null) ? ' class="ok"' : ""}></i></div>`; }).join("") + '<div class="none"></div>');
+  $("gutter").scrollTop = $("text").scrollTop;
+}
+/* where the words of a row of the box are, taken apart as textToLines() does */
+function rowWords(row) {
+  const r = row.replace(/\[[^\]]*\]/g, m => " ".repeat(m.length)); if (r.trim().startsWith("#")) return [];
+  return [...r.matchAll(/\S+/g)].filter(m => /[^-]/.test(m[0])).map(m => [m.index, m.index + m[0].length]);
+}
+/* the words that are sung differently, and the numbers: only these are drawn, each after the text in front of it */
+function marksUpdate() {
+  let k = -1;
+  setHtml($("marks"), $("text").value.split("\n").map((row, r) => {
+    const at = rowWords(row); if (!at.length || !S.lines[++k]) return "";
+    let html = "", pos = 0;
+    wordsOf(S.lines[k]).forEach((w, j) => { const a = sungAs(w); if (!at[j] || !(a || isNum(w) || w[0].fi === SP.i)) return;
+      html += `${escapeHtml(row.slice(pos, at[j][0]))}<u data-i="${w[0].fi}" class="${w[0].said ? "own" : a ? "auto" : ""}">${escapeHtml(row.slice(...at[j]))}</u>`; pos = at[j][1]; });
+    return html && `<div style="top:${r * 30}px">${html}</div>`;
+  }).join(""));
+  marksMove();
+}
+const marksMove = () => { $("marks").style.transform = `translate(${-$("text").scrollLeft}px,${-$("text").scrollTop}px)`; };
+function textFromLines() {                               // the box follows the lyrics, but keeps what the user typed when it says the same
+  const T = $("text"), want = linesToText(S.lines);
+  if (linesToText(textToLines(T.value)) !== want) T.value = want;
+  liveReset(false);
+}
+function liveReset(draw = true) { LIVE.line = -1; LIVE.linked = []; LIVE.rows = $("text").value.split("\n"); if (draw) gutterUpdate(); }
+function textNote(msg, bad = false) { $("textNote").textContent = msg; $("textNote").style.color = bad ? "var(--warn)" : "var(--good)"; }
+$("text").addEventListener("scroll", () => { $("gutter").scrollTop = $("text").scrollTop; marksMove(); if (SP.on) saidPlace(true); });
+$("text").addEventListener("focus", () => liveReset());
+["click", "keyup"].forEach(ev => $("text").addEventListener(ev, () => { if (LIVE.line >= 0 && caretRow($("text")) !== LIVE.line) liveReset(); }));
+function liveCopy() {
+  const T = $("text"), cur = T.value.split("\n"), prev = LIVE.rows;
+  LIVE.rows = cur;
+  const off = () => { LIVE.line = -1; LIVE.linked = []; };
+  if (!$("sameLines").checked || !prev || prev.length !== cur.length) return off();
+  const changed = [];
+  for (let k = 0; k < cur.length && changed.length < 2; k++) if (cur[k] !== prev[k]) changed.push(k);
+  if (changed.length !== 1) return off();                 // a paste over lines, an undo...
+  const i = changed[0];
+  if (LIVE.line !== i) {                                   // a new line is being edited: find its copies now
+    const key = rowKey(prev[i]);
+    LIVE.line = i; LIVE.linked = key ? prev.map((r, j) => (j !== i && rowKey(r) === key ? j : -1)).filter(j => j >= 0) : [];
+  }
+  if (!LIVE.linked.length) return;
+  let a = T.selectionStart, b = T.selectionEnd;
+  for (const j of LIVE.linked) { if (j < i) { a += cur[i].length - cur[j].length; b += cur[i].length - cur[j].length; } cur[j] = cur[i]; }
+  const top = T.scrollTop, left = T.scrollLeft;
+  T.value = cur.join("\n"); LIVE.rows = cur; T.setSelectionRange(a, b); T.scrollTop = top; T.scrollLeft = left;
+  textNote(`Also changing ${plural(LIVE.linked.length, "identical line")}.`);
+}
+/* The box is the lyrics: every change counts at once. Timings are carried from
+   the lyrics as they were when this step was opened, so cutting a line and
+   pasting it back, or typing a word again, does not lose them. */
+function applyText() {
+  const lines = textToLines($("text").value), old = packLines(S.base || S.lines);
+  carryTimings(old.flatMap(l => l.syls), lines);
+  if (old.some(l => l.why)) { const { pairs, same } = changedPairs(old.map(keyOfLine), lines.map(keyOfLine)); pairs.forEach(([o, n]) => same.set(n, o)); same.forEach((o, n) => { if (old[o].why) lines[n].why = old[o].why; }); }
+  S.lines = lines; rebuildFlat(); S.history = []; S.open = -1; S.armed = false;
+  S.cursor = firstUntimed(); S.sel = lines.length ? 0 : -1;
+  markDirty(); S.saved = sameAsPack(); render();
+}
+$("text").addEventListener("input", () => { SP.over = null; if (SP.on) { $("saidIn").value = sungAs(wordAt(SP.i)); saidClose(); } textNote(""); liveCopy(); applyText(); });
+try { $("sameLines").checked = localStorage.getItem("lyric-same-lines") !== "0"; } catch (e) { $("sameLines").checked = true; }
+$("sameLines").onchange = e => { try { localStorage.setItem("lyric-same-lines", e.target.checked ? "1" : "0"); } catch (x) { /* private mode */ } liveReset(); };
+$("btnAuto").onclick = async () => {
+  const before = $("text").value;
+  const r = await WEB.fetch("/api/syllabify", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text: before, lang: S.info.language || "" }) }).then(r => r.json()).catch(e => ({ error: String(e) }));
+  if (r.error) { textNote(r.error, true); return; }
+  if ($("text").value !== before) return;                 // typed on meanwhile
+  const words = t => t.split(/\s+/).filter(Boolean), a = words(before), n = words(r.text).filter((w, i) => w !== a[i]).length;
+  if (n) { $("text").value = r.text; liveReset(false); applyText(); }
+  textNote(!r.lang ? "There are no syllable rules for this song's language." : n ? `Split ${plural(n, "word")}${r.langs?.length ? ` (${r.langs.join(", ").replace(/, ([^,]*)$/, " and $1")})` : ""}. Please check them.` : "Every word is already split.", !r.lang);
+};
+
+// ── saving ────────────────────────────────────────────────────────────────
+async function save(force = false) {
+  if (M.on || S.saving) return;
+  if (S.editing) commitEdit();
+  settleOpen(); render();
+  const untimed = S.flat.length - timedCount(), nb = S.bad.size;
+  if (untimed === S.flat.length) { notice("Nothing is timed yet, so there is nothing to save.", "warn"); return; }
+  if (!force && (untimed || nb)) {
+    const say1 = untimed ? `${plural(untimed, "syllable has", "syllables have")} no time and will be left out of the song.` : "";
+    const say2 = nb ? `${plural(nb, "syllable starts", "syllables start")} before the one in front of it. Saving sorts them by time, which mixes up the words there.` : "";
+    notice([say1, say2].filter(Boolean).join(" "), "warn", ["Show me", () => { closeNotice(); go("check"); }], ["Save anyway", () => save(true)], "Cancel");
+    return;
+  }
+  closeNotice();
+  const tokens = linesToTokens(), said = saidList();
+  const sidecar = S.lines.map(l => {
+    const t0 = l.syls.find(s => s.t != null)?.t, words = say(l);
+    if (t0 == null) return words;
+    const m = Math.floor(t0 / 60); return `[${String(m).padStart(2, "0")}:${(t0 - m * 60).toFixed(2).padStart(5, "0")}] ${words}`;
+  }).join("\n") + "\n";
+  S.saving = true; render();
+  const was = JSON.stringify(packLines(S.lines));
+  const r = await WEB.fetch("/api/save", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ tokens, text: `# Lyrics for ${S.info.title} - ${S.info.artist}\n# Synced manually with lyric_sync.\n\n` + sidecar,
+      meta: { tool: "lyric_sync", tap_offset_ms: S.offset, syllables: S.flat.length, timed: S.flat.length - untimed, ...(said.length ? { said } : {}) },
+      project: { offset: S.offset, mode: S.mode } }) }).then(r => r.json()).catch(e => ({ error: String(e) }));
+  S.saving = false;
+  if (r.error) { notice(`<b>Not saved.</b> ${escapeHtml(r.error)}`, "err"); render(); return; }
+  S.info.lyrics = tokens; S.info.said = said;   // what the pack holds now
+  S.saved = JSON.stringify(packLines(S.lines)) === was; S.wasSaved = true; saveProject(); render();
+}
+$("btnSave").onclick = () => save();
+window.addEventListener("beforeunload", e => { if ((!S.saved && S.touched) || M.on) { e.preventDefault(); e.returnValue = ""; } });
+
+/* ── Time it for me ─────────────────────────────────────────────────────────
+   Listens to the song (skipped when it did so before), then fits all the lines
+   to it at once. While it runs the page is locked - only Stop (or Esc) works -
+   and the lines fill in as they are placed. Nothing is written to the pack: the
+   result is an ordinary unsaved edit, kept with Save to pack, or undone.
+
+   The merge splits words into syllables its own way, so its words are mapped back onto the
+   lyrics' own words; a word whose syllables differ in number gets the merged
+   word's time shared out over its own syllables by length. */
+const M = { on: false, since: 0, run: 0, before: null, hot: new Set(), focus: -1, words: null, refLine: null, timer: 0, parts: 0 };
+/* the words that get timed: a number (2004, .9, 24/7, $5, 90s) or letters with inner apostrophes */
+const REF_WORD = /[$€£#]?[.,]?\d(?:[\d.,:\/'’]*\d)?(?:[%$€£ºª°½]|['’]?\p{L}+(?:['’]\p{L}+)*)?|½|&|\p{L}+(?:['’]\p{L}+)*/gu;
+/* the sheet's words, and which of the merge's words (line r, word wi) each holds */
+function mergeMap() {
+  const words = [], byRef = new Map(), refLine = [];
+  S.lines.forEach((l, li) => {
+    let cur = null, wi = 0;                                       // (a word that is sung differently is one word)
+    const r = refLine.length; let any = false;
+    l.syls.forEach((sy, k) => {
+      if (!cur) cur = { idx: [], text: "", refs: [], got: new Map(), said: sy.said };
+      cur.idx.push(lineStart(li) + k); cur.text += sy.text;
+      if (!sy.cont || k === l.syls.length - 1) {
+        const n = cur.said ? 1 : (cur.text.match(REF_WORD) || []).length;
+        for (let j = 0; j < n; j++) { const key = `${r}:${wi++}`; cur.refs.push(key); byRef.set(key, cur); any = true; }
+        words.push(cur); cur = null;
+      }
+    });
+    if (any) refLine.push(li);
+  });
+  return { words, byRef, refLine };
+}
+/* the lyrics as they are sent off to be timed. What a word is sung as follows it in braces: 2004{two thousand and four} */
+function sheetLine(l) {
+  return wordsOf(l).map(w => {
+    const t = w.map(s => s.text).join("-"); if (!w[0].said) return t.replace(/[{}]/g, " ");
+    const core = t.replace(/^[^\p{L}\p{N}$€£#.,&½]+|[^\p{L}\p{N}%$€£ºª°½&]+$/gu, ""), m = core.replace(/-/g, "").match(REF_WORD);
+    return `${!m ? "x" : m[0] === core.replace(/-/g, "") ? core : m[0]}{${w[0].said}}`;
+  }).join(" ");
+}
+const sheetText = map => map.refLine.map(li => sheetLine(S.lines[li])).join("\n") + "\n";
+/* timed syllables, "-" joining a word and "+" ending a line -> lines of words of {t, d} */
+function tokensToWords(tokens) {
+  const lines = []; let line = [], word = [];
+  for (const tk of tokens) {
+    let w = String(tk.w), end = w.endsWith("+"); if (end) w = w.slice(0, -1);
+    const cont = w.endsWith("-");
+    word.push({ t: tk.t, d: tk.d });
+    if (!cont || end) { line.push(word); word = []; }
+    if (end) { lines.push(line); line = []; }
+  }
+  if (word.length) line.push(word);
+  if (line.length) lines.push(line);
+  return lines;
+}
+/* how the numbers were found to be sung */
+function takeNumbers(numbers, byRef) {
+  for (const x of numbers || []) { const pw = byRef.get(`${x.line - 1}:${x.wi}`), s = pw && S.flat[pw.idx[0]]; if (s && pw.refs.length === 1 && !s.said) s.auto = cleanSaid(x.said); }
+}
+/* put a merged word's syllable timings onto the sheet's syllables of that word */
+function mergeFill(w) {
+  const syls = w.refs.flatMap(k => w.got.get(k) || []);
+  if (!syls.length) return [];
+  const own = w.idx.map(i => S.flat[i]);
+  if (syls.length === own.length) {
+    own.forEach((s, k) => { s.t = syls[k].t; s.d = syls[k].d; });
+  } else {                                   // split differently: share the word's time out by length
+    const t0 = syls[0].t, t1 = Math.max(...syls.map(x => x.t + x.d));
+    const len = own.map(s => Math.max(1, normText(s.text).length)), tot = len.reduce((a, b) => a + b, 0);
+    let t = t0;
+    own.forEach((s, k) => { const d = (t1 - t0) * len[k] / tot; s.t = +t.toFixed(3); s.d = +Math.max(0.03, d).toFixed(3); t += d; });
+  }
+  return w.idx;
+}
+function mergeUi(on) {
+  for (const id of ["steps", "songwrap", "player", "way"]) $(id).inert = on;
+  $("player").hidden = on; $("text").readOnly = on;
+  if (on) { closeNotice(); document.activeElement?.blur?.(); }
+}
+function mergeShow(stage, pct, nowText) {
+  if (stage != null) setText($("mergeStage"), stage);
+  if (pct != null) { const p = Math.max(0, Math.min(100, pct)); $("mergeBar").style.width = `${p}%`; setText($("mergePct"), `${Math.round(p)}%`); }
+  if (nowText != null) setText($("mergeNow"), nowText);
+}
+function mergePlayhead(t) { if (t != null && isFinite(t)) vox.currentTime = Math.max(0, t); }
+async function mergeStart() {
+  if (M.on || !S.lines.length) return;
+  const map = mergeMap();
+  if (!map.byRef.size) { notice("There are no words to time in these lyrics.", "warn"); return; }
+  const text = sheetText(map);
+  pause(); settleOpen();
+  const r = await WEB.fetch("/api/merge/start", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text, lang: S.info.language || "" }) }).then(x => x.json()).catch(e => ({ error: String(e) }));
+  if (r.error) { notice(`<b>It could not start.</b> ${escapeHtml(r.error)}`, "err"); return; }
+  push();                                                          // Undo afterwards: back to before this
+  Object.assign(M, { on: true, since: 0, run: r.run, hot: new Set(), focus: -1, parts: 0,
+                     words: map.words, byRef: map.byRef, refLine: map.refLine, before: packLines(S.lines), at: now() });
+  for (const w of map.words) if (w.refs.length) w.idx.forEach(i => { S.flat[i].t = S.flat[i].d = null; });
+  S.lines.forEach(l => { delete l.why; l.syls.forEach(s => { delete s.auto; }); });
+  S.armed = false;
+  mergeUi(true);
+  mergeShow("Starting", 0, `${plural(map.refLine.length, "line")}, ${plural(map.byRef.size, "word")}`);
+  render(); mergePoll();
+}
+async function mergePoll() {
+  if (!M.on) return;
+  let r;
+  try { r = await WEB.fetch(`/api/merge/events?since=${M.since}`).then(x => x.json()); }
+  catch (e) { M.timer = setTimeout(mergePoll, 600); return; }
+  if (!M.on || r.run !== M.run) return;
+  M.since = r.next;
+  for (const ev of r.events || []) mergeEvent(ev);
+  if (r.state === "running") { M.timer = setTimeout(mergePoll, 200); return; }
+  if (r.state === "done") mergeDone(r.result);
+  else mergeEnd(r.state === "stopped" ? "Stopped. Your timing is as it was." : `<b>It did not work:</b> ${escapeHtml(r.error || "unknown error")}. Your timing is as it was.`, r.state === "stopped" ? "" : "err");
+}
+function mergeEvent(ev) {
+  if (ev.type === "log") {
+    const t = ev.text.trim();
+    if (/^\[(\*|warn)\]/.test(t) && !M.parts) mergeShow(null, null, t.replace(/^\[(\*|warn)\]\s*/, ""));
+    return;
+  }
+  if (ev.type === "stage") {
+    if (ev.stage === "listen") mergeShow("Listening to the singer", 0, "");
+    if (ev.stage === "cached") mergeShow("Using what was heard last time", 0, plural(ev.words, "word"));
+    if (ev.stage === "align") { M.parts = ev.parts; M.hot = new Set(); mergeShow("Placing syllables", 0, `Part 0 of ${ev.parts}`); }
+    return;
+  }
+  if (ev.type === "load") { mergeShow(ev.text, 100 * ev.p, ev.note || ""); return; }
+  if (ev.type === "heard") {
+    const t = ev.words.length ? ev.words[ev.words.length - 1].t : ev.t;
+    mergePlayhead(t);
+    mergeShow("Listening to the singer", 100 * t / songLen(), ev.words.length ? `Heard: ${ev.words.map(w => w.w).join(" ")}` : null);
+    return;
+  }
+  if (ev.type === "aligned") {
+    const lit = [];
+    for (const w of ev.words) {
+      const pw = M.byRef.get(`${w.line}:${w.wi}`);
+      if (!pw) continue;
+      pw.got.set(`${w.line}:${w.wi}`, w.syls);
+      lit.push(...mergeFill(pw));
+    }
+    M.hot = new Set(lit);
+    if (lit.length) M.focus = lit[0];
+    const first = lit.map(i => S.flat[i].t).filter(t => t != null);
+    mergePlayhead(first.length ? Math.min(...first) : ev.t);
+    mergeShow(null, 100 * ev.part / ev.parts, `Part ${ev.part} of ${ev.parts}`);
+    render();
+  }
+}
+function mergeDone(res) {
+  const info = res?.info || {}, lines = tokensToWords(res?.tokens || []);     // the final timings (the aligner's last pass puts each syllable after the one before)
+  let fitted = false;
+  if (lines.length === M.refLine.length) {
+    for (const pw of M.words) pw.got = new Map();
+    lines.forEach((ws, r) => ws.forEach((syls, wi) => { const pw = M.byRef.get(`${r}:${wi}`); if (pw) pw.got.set(`${r}:${wi}`, syls); }));
+    for (const pw of M.words) if (pw.refs.length) mergeFill(pw);
+    fitted = true;
+  }
+  const checks = (info.check_lines || []).filter(c => c.line >= 1 && c.line <= M.refLine.length);
+  checks.forEach(c => { S.lines[M.refLine[c.line - 1]].why = String(c.why || "placed from the lyrics"); });
+  takeNumbers(info.numbers, M.byRef);
+  const n = S.flat.length, timed = timedCount(), rate = info.match_rate;
+  mergeEnd(`<b>${timed === n ? `All ${n} syllables are` : `${timed} of ${plural(n, "syllable")} are`} timed.</b>` +
+           (rate == null ? "" : rate < 0.3 ? ` Only ${(rate * 100).toFixed(0)}% of the words were heard clearly, so most of it is a guess.` : ` ${(rate * 100).toFixed(0)}% of the words were heard clearly.`) +
+           (fitted ? "" : " The last fine-tuning did not fit these lines, so listen closely.") + " Undo brings your old timing back.", rate != null && rate < 0.3 ? "warn" : "", true);
+}
+function mergeEnd(msg, cls, ok = false) {
+  clearTimeout(M.timer);
+  if (!ok) { S.lines = M.before; rebuildFlat(); S.history.pop(); }
+  M.on = false; M.hot = new Set(); M.focus = -1;
+  mergeUi(false);
+  S.cursor = firstUntimed(); if (!S.flat[S.sel]) S.sel = 0;
+  notice(msg, cls);
+  if (ok) { S.way = "tap"; markDirty(); go("check"); }                         // back in Timing, it is for tapping what is left to correct else { vox.currentTime = M.at || 0; saveProject(); render(); }
+  resize();
+}
+async function mergeStop() {
+  if (!M.on) return;
+  mergeShow("Stopping");
+  await WEB.fetch("/api/merge/stop", { method: "POST" }).catch(() => {});
+  if (M.on) mergeEnd("Stopped. Your timing is as it was.", "");
+}
+$("btnMerge").onclick = mergeStart;
+$("mergeStop").onclick = mergeStop;
+
+// ── tap delay (tap the song's own beats) ──────────────────────────────────
+const CAL_TEXT = "The song plays from its first beat. Tap Space on every beat you hear, at least 8 times, then press Done.";
+function calOpen() {
+  $("pop").hidden = true;
+  if (!(S.info.beats || []).length) { notice("This song has no beats to measure your delay against.", "warn"); return; }
+  pause(); settleOpen();
+  S.cal = { taps: [], running: false, at: now(), rate: S.rate }; $("calMsg").textContent = CAL_TEXT; $("calNum").textContent = ""; $("calStart").textContent = "Start"; $("calModal").hidden = false;
+}
+function calStart() {
+  if (S.cal.running) { calFinish(); return; }
+  const firstMusic = (S.info.beats.find(b => b.measure >= 2) || S.info.beats[0]).time;
+  S.cal.taps = []; seek(Math.max(0, firstMusic - 0.5)); setRate(1); S.cal.running = true; play();
+  $("calMsg").textContent = CAL_TEXT; $("calStart").textContent = "Done"; $("calNum").textContent = "0 taps"; $("calStart").blur();
+}
+function calTap() {
+  const t = now(); let best = null;
+  for (const b of S.info.beats) { const d = t - b.time; if (best == null || Math.abs(d) < Math.abs(best)) best = d; }
+  if (best != null && Math.abs(best) < 0.25) S.cal.taps.push(best);
+  $("calNum").textContent = plural(S.cal.taps.length, "tap");
+}
+function calClose() { const c = S.cal; pause(); $("calModal").hidden = true; S.cal = null; if (c) { setRate(c.rate); seek(c.at); } render(); }
+function calFinish() {
+  pause(); S.cal.running = false; $("calStart").textContent = "Start again";
+  const taps = S.cal.taps.slice(2).sort((a, b) => a - b);  // ignore the first two settling taps
+  if (taps.length < 6) { $("calMsg").textContent = "That was not enough. Tap at least 8 beats."; return; }
+  setOffset(taps[Math.floor(taps.length / 2)] * 1000); saveProject();
+  $("calNum").textContent = `${S.offset} ms`;
+  $("calMsg").textContent = S.offset >= 0 ? `You tap ${S.offset} ms after the beat. New taps are moved earlier by that much.` : `You tap ${-S.offset} ms before the beat. New taps are moved later by that much.`;
+  $("calCancel").textContent = "Close";
+}
+$("calStart").onclick = calStart; $("calCancel").onclick = () => { $("calCancel").textContent = "Cancel"; calClose(); }; $("btnCal").onclick = calOpen;
+
+// ── the player's buttons ──────────────────────────────────────────────────
+$("btnPlay").onclick = toggle;
+const onPlayPause = () => { const p = vox.paused; setText($("btnPlay").firstChild, p ? "Play" : "Pause"); if (p) { if (S.viewT0 == null) freezeView(); } else if (!S.drag) S.viewT0 = null; if (S.info) render(); };
+vox.addEventListener("play", onPlayPause); vox.addEventListener("pause", onPlayPause);
+vox.addEventListener("seeked", () => { S.paint = true; });
+$("speed").onclick = e => { const b = e.target.closest("button"); if (b) setRate(+b.dataset.r); };
+$("volV").oninput = $("volB").oninput = applyVolumes;
+$("hold").onchange = e => { setMode(e.target.checked ? "hold" : "tap"); saveProject(); render(); };
+$("btnUndo").onclick = undo; $("btnEnd").onclick = markStop;
+$("btnNext").onclick = () => go(S.step === "text" && timedCount() < S.flat.length ? "timing" : "check");
+$("btnPop").onclick = () => { const p = $("pop"); p.hidden = !p.hidden; $("btnPop").setAttribute("aria-expanded", String(!p.hidden)); };
+document.addEventListener("pointerdown", e => { if (!$("pop").hidden && !e.target.closest("#pop,#btnPop")) { $("pop").hidden = true; $("btnPop").setAttribute("aria-expanded", "false"); } });
+/* the tap counts when the button goes down, not when it comes up */
+$("btnTap").addEventListener("pointerdown", e => { if (e.button) return; e.preventDefault(); if (doTap() && S.mode === "hold") { S.holdDown = true; $("btnTap").setPointerCapture(e.pointerId); } });
+$("btnTap").addEventListener("pointerup", () => { if (S.holdDown) { S.holdDown = false; markStop(); } });
+$("btnTap").addEventListener("click", e => { if (e.detail === 0) doTap(); });     // from the keyboard or a screen reader
+$("curLine").onclick = e => { const b = e.target.closest(".syl"); if (b) pickToTap(+b.dataset.i); };
+/* a button clicked with the mouse gives the keyboard back, so Space taps again */
+document.addEventListener("click", e => { if (e.detail > 0) e.target.closest?.("button")?.blur(); });
+document.addEventListener("pointerup", e => { if (e.target.matches?.("input[type=range],input[type=checkbox]")) setTimeout(() => e.target.blur(), 0); });
+
+// ── keyboard ──────────────────────────────────────────────────────────────
+window.addEventListener("keydown", e => {
+  const k = e.key, a = document.activeElement, space = e.code === "Space";
+  if (M.on) {                         // timing itself: every key is locked, Esc stops it
+    if (k === "Tab" || (a === $("mergeStop") && (space || k === "Enter"))) return;
+    e.preventDefault(); e.stopPropagation(); if (k === "Escape") mergeStop(); return;
+  }
+  if (S.cal) {
+    if (space) { e.preventDefault(); if (S.cal.running) { if (!e.repeat) calTap(); } else if (!e.repeat) (a === $("calCancel") ? $("calCancel") : $("calStart")).click(); }
+    else if (k === "Enter") { e.preventDefault(); (a === $("calCancel") ? $("calCancel") : $("calStart")).click(); }
+    else if (k === "Escape") $("calCancel").click();
+    return;
+  }
+  if (k === "Escape" && !$("pop").hidden) { $("btnPop").click(); return; }
+  const tag = a?.tagName, slider = tag === "INPUT" && a.type === "range";
+  if (tag === "TEXTAREA" || (tag === "INPUT" && !slider && a.type !== "checkbox")) return;    // typing
+  if ((space || k === "Enter") && (tag === "BUTTON" || tag === "INPUT") && a.matches(":focus-visible")) return;   // the focused button's own key
+  if (slider && /^(Arrow|Home|End|Page)/.test(k)) return;
+  if (S.step === "text") return;
+  if ((e.ctrlKey || e.metaKey) && k.toLowerCase() === "z") { e.preventDefault(); undo(); return; }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const timing = S.step === "timing", tap = timing && S.way === "tap", run = f => { e.preventDefault(); f(); };
+  if (space) return run(() => { if (e.repeat) return; if (!tap) toggle(); else if (doTap() && S.mode === "hold") S.holdDown = true; });
+  if (k === "Enter") return run(() => { if (!e.repeat) toggle(); });
+  if (k === "ArrowLeft") return run(() => seekBy(-(e.shiftKey ? 5 : 2)));
+  if (k === "ArrowRight") return run(() => seekBy(e.shiftKey ? 5 : 2));
+  if (["1", "2", "3", "4"].includes(k)) { setRate([1, 0.85, 0.7, 0.5][+k - 1]); return; }
+  if (k === "h" || k === "H") { setMode(S.mode === "tap" ? "hold" : "tap"); render(); return; }
+  if (timing && !tap) return;
+  if (k === "Backspace") return run(undo);
+  if (tap && (k === "s" || k === "S")) return run(markStop);
+  if (k === "r" || k === "R") return run(() => { if (e.repeat) return; if (!tap) { playLine(); return; } runUp(S.armed ? S.cursor : S.open >= 0 ? S.open : S.cursor); play(); render(); });
+  if (k === "ArrowUp" || k === "ArrowDown") return run(() => {
+    const by = k === "ArrowUp" ? -1 : 1;
+    if (tap) { pickToTap(Math.max(0, Math.min(S.flat.length - 1, S.cursor + by))); return; }
+    const was = S.flat[S.sel]?.li; S.sel = Math.max(0, Math.min(S.flat.length - 1, S.sel + by)); S.editing = false;
+    if (S.flat[S.sel] && S.flat[S.sel].li !== was) { S.followed = S.flat[S.sel].li; fit(S.flat[S.sel].li); }
+    render(); showRow();
+  });
+  const n = { Comma: ["start", -10], Period: ["start", 10], Semicolon: ["end", -10], Quote: ["end", 10] }[e.code]
+    || { ",": ["start", -10], "<": ["start", -10], ".": ["start", 10], ">": ["start", 10], ";": ["end", -10], ":": ["end", -10], "'": ["end", 10], '"': ["end", 10] }[k];
+  if (n) return run(() => nudge(n[0], n[1] * (e.shiftKey ? 5 : 1)));
+});
+const seekBy = d => { S.armed = false; const c = S.followed; seek(now() + d); if (S.step === "check") S.followed = c; render(); };
+window.addEventListener("keyup", e => {
+  if (e.code === "Space" && S.holdDown) { e.preventDefault(); S.holdDown = false; markStop(); }
+});
+
+// ── boot ──────────────────────────────────────────────────────────────────
+async function blobUrl(path) {
+  const r = await WEB.fetch(path); if (!r.ok) return null;
+  return URL.createObjectURL(await r.blob());
+}
+/* are the lyrics on the page the ones in the pack? */
+function sameAsPack() {
+  const a = linesToTokens(), b = (S.info.lyrics || []).filter(t => String(t.w ?? "").trim()), key = list => JSON.stringify((list || []).map(x => [+x?.word, String(x?.w), String(x?.said), !!x?.auto]));
+  return key(saidList()) === key(S.info.said) && a.length === b.length && S.flat.every(s => s.t != null) && a.every((t, i) => t.w === String(b[i].w) && Math.abs(t.t - b[i].t) < 0.002 && Math.abs(t.d - Math.max(0.03, b[i].d)) < 0.002);
+}
+function showLines(lines) {                              // a whole new set of lyrics
+  S.lines = lines; rebuildFlat(); S.history = []; S.open = -1; S.armed = false; S.editing = false;
+  S.cursor = firstUntimed(); S.sel = S.flat.length ? 0 : -1;
+  $("text").value = linesToText(lines); liveReset(false);
+  if (S.step === "text") S.base = packLines(lines);
+}
+/* the step the song needs next */
+const nextStep = () => !S.flat.length || lyricProblem(S.lines) ? "text" : timedCount() < S.flat.length ? "timing" : "check";
+$("btnImport").onclick = () => { $("importFile").value = ""; $("importFile").click(); };
+/* Import: the file replaces the lyrics; the ones it replaced can be brought
+   back from the notice. Nothing is written until Save. */
+$("importFile").onchange = async () => {
+  const f = $("importFile").files[0]; if (!f || M.on) return;
+  let lines;
+  try { lines = linesFromJson(JSON.parse(await f.text())); }
+  catch (e) { textNote(`${f.name} is not a JSON file this tool can read.`, true); return; }
+  if (!lines || !lines.length) { textNote(`No lyrics found in ${f.name}.`, true); return; }
+  const before = packLines(S.lines), wasSaved = S.saved; pause();
+  showLines(lines); markDirty(); S.touched = true; render();
+  const n = S.flat.length, bad = lyricProblem(lines);
+  notice(`<b>${plural(lines.length, "line")} imported</b> from ${escapeHtml(f.name)}, ${timedCount()} of ${plural(n, "syllable")} timed.` + (bad ? ` ${plural(bad.bad, "line looks", "lines look")} far too long to be sung in one go, so check the line breaks.` : ""), bad ? "warn" : "",
+    before.length ? ["Undo import", () => { showLines(before); markDirty(); S.saved = wasSaved; closeNotice(); go(S.step); }] : null);
+};
+window.addEventListener("resize", () => { resize(); });
+new ResizeObserver(() => resize()).observe(cv); new ResizeObserver(() => resize()).observe(ov);
+(async function boot() {
+  setRate(1); setMode("tap"); setOffset(0);
+  const info = await WEB.fetch("/api/info").then(r => r.json());
+  if (info.error) { setText($("sub"), ""); notice(`<b>This song could not be opened.</b> ${escapeHtml(info.error)}`, "err"); return; }
+  S.info = info;
+  $("title").textContent = info.title || info.pack; $("sub").textContent = [info.artist, info.pack].filter(Boolean).join(" · "); $("sub").title = info.pack;
+  document.title = `Sync Lyrics · ${info.title || info.pack}`;
+  let lines = [];
+  const session = cleanLines(info.project?.lines);
+  if (session.length) { lines = session; setOffset(+info.project.offset || 0); setMode(info.project.mode === "hold" ? "hold" : "tap"); }
+  else if (info.lyrics?.length) {
+    lines = tokensToLines(info.lyrics);
+    /* the lines worth checking - only on the lyrics the computer wrote or timed, by their line numbers */
+    (info.check_lines || []).forEach(c => { const l = lines[c.line - 1]; if (l) l.why = String(c.why || "placed from the lyrics"); });
+  } else if (info.sidecar_text) lines = textToLines(info.sidecar_text);
+  /* Lyrics that arrive broken are repaired before anything is drawn, and the
+     user is told what was wrong and what was done. Nothing is written until
+     they press Save. */
+  const stored = lines, problem = lyricProblem(lines);
+  let repaired = false;
+  if (problem) {
+    const flat = lines.flatMap(l => l.syls);
+    let fixed = relineFromText(flat, info.reference_text), how = `the line breaks in ${info.reference_name || "the lyric sheet"}`;
+    if (!fixed) { fixed = relineByPauses(flat); how = "the pauses, which is a guess, so check them"; }
+    const what = problem.lines === 1 ? `${problem.worst} syllables in one line` : `${plural(problem.bad, "line")} far too long to be sung in one go`;
+    if (fixed && !lyricProblem(fixed)) {
+      lines = fixed; repaired = true;
+      notice(`<b>These lyrics had lost their line breaks</b> (${what}). They are now ${fixed.length} lines, from ${escapeHtml(how)}.`, "warn",
+        ["Show as stored", () => { showLines(stored); S.saved = true; S.touched = false; closeNotice(); go("text"); }]);
+    } else notice(`<b>These lyrics have lost their line breaks</b> (${what}). Put one sung line on each row below.`, "warn");
+  }
+  showLines(session.length ? lines : giveSaid(lines, info.said));
+  S.saved = !repaired && (!lines.length || sameAsPack()); S.touched = repaired;
+  if (!info.has_band) { $("volB").disabled = true; $("bandRow").title = "This song has no separate band track"; $("bandRow").style.opacity = 0.5; }
+  go(repaired ? "text" : nextStep());
+  if (WEB.resumed && !S.saved && !repaired) notice("<b>Welcome back.</b> This is your unsaved work on this song, kept in this browser.", "",
+    ["Use the lyrics in the file", () => { showLines(giveSaid(tokensToLines(info.lyrics), info.said)); S.saved = true; S.touched = false; saveProject(); closeNotice(); go(nextStep()); }]);
+  requestAnimationFrame(frame);
+  const [au, pk] = await Promise.all([blobUrl("/audio/sync"), WEB.fetch("/api/peaks").then(r => r.json()).catch(() => ({}))]);
+  if (!au) notice("<b>The song's audio could not be loaded.</b> Timing needs it.", "err"); else { vox.src = au; vox.playbackRate = S.rate; }
+  S.peaks = pk.peaks || []; S.peakRate = pk.rate || 100;
+  vox.addEventListener("loadedmetadata", () => { vox.playbackRate = S.rate; if (S.step === "check" && S.sel >= 0) pickLine(S.flat[S.sel].li); else if (S.step === "timing" && S.cursor < S.flat.length) { runUp(S.cursor); freezeView(); } render(); }, { once: true });
+  render();
+})();
+</script>
+</body>
+</html>

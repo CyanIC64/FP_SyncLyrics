@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.wasm binary -delta
+*.pack* binary -delta
+*.part* binary -delta
+public/models/ort* -text linguist-vendored
+public/** linguist-generated
+src/vendor/** linguist-vendored

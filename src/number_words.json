@@ -1,0 +1,367 @@
+{
+ "about": "How numbers are said, for Sync Lyrics. to99: 0-99; hundreds: 100-900; a slash parts ways to say the same thing; link: what may stand after a hundred or a thousand; few: Russian 2-4; said: other words for a number on its own; nth: letters behind a digit that make it a first, second ...",
+ "en": {
+  "to99": "zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|twenty one|twenty two|twenty three|twenty four|twenty five|twenty six|twenty seven|twenty eight|twenty nine|thirty|thirty one|thirty two|thirty three|thirty four|thirty five|thirty six|thirty seven|thirty eight|thirty nine|forty|forty one|forty two|forty three|forty four|forty five|forty six|forty seven|forty eight|forty nine|fifty|fifty one|fifty two|fifty three|fifty four|fifty five|fifty six|fifty seven|fifty eight|fifty nine|sixty|sixty one|sixty two|sixty three|sixty four|sixty five|sixty six|sixty seven|sixty eight|sixty nine|seventy|seventy one|seventy two|seventy three|seventy four|seventy five|seventy six|seventy seven|seventy eight|seventy nine|eighty|eighty one|eighty two|eighty three|eighty four|eighty five|eighty six|eighty seven|eighty eight|eighty nine|ninety|ninety one|ninety two|ninety three|ninety four|ninety five|ninety six|ninety seven|ninety eight|ninety nine",
+  "hundreds": "one hundred/a hundred/hundred|two hundred|three hundred|four hundred|five hundred|six hundred|seven hundred|eight hundred|nine hundred",
+  "thousand": [
+   "one thousand/a thousand/thousand",
+   "{} thousand"
+  ],
+  "million": [
+   "one million/a million/million",
+   "{} million"
+  ],
+  "link": [
+   " ",
+   " and "
+  ],
+  "zero": "oh/zero",
+  "hundred": "hundred",
+  "point": "point",
+  "percent": "percent",
+  "number": "number",
+  "half": "half/one half/a half",
+  "and": "and",
+  "$": "dollars/dollar/bucks",
+  "€": "euros/euro",
+  "£": "pounds/pound",
+  "ordinals": {
+   "one": "first",
+   "two": "second",
+   "three": "third",
+   "five": "fifth",
+   "eight": "eighth",
+   "nine": "ninth",
+   "twelve": "twelfth"
+  }
+ },
+ "es": {
+  "to99": "cero|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce|quince|dieciséis|diecisiete|dieciocho|diecinueve|veinte|veintiuno|veintidós|veintitrés|veinticuatro|veinticinco|veintiséis|veintisiete|veintiocho|veintinueve|treinta|treinta y uno|treinta y dos|treinta y tres|treinta y cuatro|treinta y cinco|treinta y seis|treinta y siete|treinta y ocho|treinta y nueve|cuarenta|cuarenta y uno|cuarenta y dos|cuarenta y tres|cuarenta y cuatro|cuarenta y cinco|cuarenta y seis|cuarenta y siete|cuarenta y ocho|cuarenta y nueve|cincuenta|cincuenta y uno|cincuenta y dos|cincuenta y tres|cincuenta y cuatro|cincuenta y cinco|cincuenta y seis|cincuenta y siete|cincuenta y ocho|cincuenta y nueve|sesenta|sesenta y uno|sesenta y dos|sesenta y tres|sesenta y cuatro|sesenta y cinco|sesenta y seis|sesenta y siete|sesenta y ocho|sesenta y nueve|setenta|setenta y uno|setenta y dos|setenta y tres|setenta y cuatro|setenta y cinco|setenta y seis|setenta y siete|setenta y ocho|setenta y nueve|ochenta|ochenta y uno|ochenta y dos|ochenta y tres|ochenta y cuatro|ochenta y cinco|ochenta y seis|ochenta y siete|ochenta y ocho|ochenta y nueve|noventa|noventa y uno|noventa y dos|noventa y tres|noventa y cuatro|noventa y cinco|noventa y seis|noventa y siete|noventa y ocho|noventa y nueve",
+  "hundreds": "ciento|doscientos|trescientos|cuatrocientos|quinientos|seiscientos|setecientos|ochocientos|novecientos",
+  "thousand": [
+   "mil",
+   "{} mil"
+  ],
+  "million": [
+   "un millón",
+   "{} millones"
+  ],
+  "exact": {
+   "100": "cien"
+  },
+  "zero": "cero",
+  "point": "punto/coma",
+  "percent": "por ciento",
+  "number": "número",
+  "half": "medio/media/un medio",
+  "and": "y",
+  "$": "dólares/dólar/pesos",
+  "€": "euros/euro",
+  "£": "libras/libra",
+  "said": {
+   "1": "un/una"
+  },
+  "nth": [
+   "º",
+   "ª",
+   "°",
+   "o",
+   "a",
+   "er",
+   "ra"
+  ],
+  "ordinals10": [
+   "primero/primera/primer",
+   "segundo/segunda",
+   "tercero/tercera/tercer",
+   "cuarto/cuarta",
+   "quinto/quinta",
+   "sexto/sexta",
+   "séptimo/séptima",
+   "octavo/octava",
+   "noveno/novena",
+   "décimo/décima"
+  ]
+ },
+ "it": {
+  "to99": "zero|uno|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|undici|dodici|tredici|quattordici|quindici|sedici|diciassette|diciotto|diciannove|venti|ventuno|venti due|venti tré|venti quattro|venti cinque|venti sei|venti sette|ventotto|venti nove|trenta|trentuno|trenta due|trenta tré|trenta quattro|trenta cinque|trenta sei|trenta sette|trentotto|trenta nove|quaranta|quarantuno|quaranta due|quaranta tré|quaranta quattro|quaranta cinque|quaranta sei|quaranta sette|quarantotto|quaranta nove|cinquanta|cinquantuno|cinquanta due|cinquanta tré|cinquanta quattro|cinquanta cinque|cinquanta sei|cinquanta sette|cinquantotto|cinquanta nove|sessanta|sessantuno|sessanta due|sessanta tré|sessanta quattro|sessanta cinque|sessanta sei|sessanta sette|sessantotto|sessanta nove|settanta|settantuno|settanta due|settanta tré|settanta quattro|settanta cinque|settanta sei|settanta sette|settantotto|settanta nove|ottanta|ottantuno|ottanta due|ottanta tré|ottanta quattro|ottanta cinque|ottanta sei|ottanta sette|ottantotto|ottanta nove|novanta|novantuno|novanta due|novanta tré|novanta quattro|novanta cinque|novanta sei|novanta sette|novantotto|novanta nove",
+  "hundreds": "cento|due cento|tre cento|quattro cento|cinque cento|sei cento|sette cento|otto cento|nove cento",
+  "thousand": [
+   "mille",
+   "{} mila"
+  ],
+  "million": [
+   "un milione",
+   "{} milioni"
+  ],
+  "zero": "zero",
+  "point": "punto/virgola",
+  "percent": "per cento",
+  "number": "numero",
+  "half": "mezzo/mezza/un mezzo",
+  "and": "e",
+  "$": "dollari/dollaro",
+  "€": "euro",
+  "£": "sterline/sterlina",
+  "said": {
+   "1": "un/una"
+  },
+  "nth": [
+   "º",
+   "ª",
+   "°",
+   "o",
+   "a"
+  ],
+  "ordinals10": [
+   "primo/prima",
+   "secondo/seconda",
+   "terzo/terza",
+   "quarto/quarta",
+   "quinto/quinta",
+   "sesto/sesta",
+   "settimo/settima",
+   "ottavo/ottava",
+   "nono/nona",
+   "decimo/decima"
+  ]
+ },
+ "pt": {
+  "to99": "zero|um|dois|três|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|treze|catorze|quinze|dezesseis|dezessete|dezoito|dezenove|vinte|vinte e um|vinte e dois|vinte e três|vinte e quatro|vinte e cinco|vinte e seis|vinte e sete|vinte e oito|vinte e nove|trinta|trinta e um|trinta e dois|trinta e três|trinta e quatro|trinta e cinco|trinta e seis|trinta e sete|trinta e oito|trinta e nove|quarenta|quarenta e um|quarenta e dois|quarenta e três|quarenta e quatro|quarenta e cinco|quarenta e seis|quarenta e sete|quarenta e oito|quarenta e nove|cinquenta|cinquenta e um|cinquenta e dois|cinquenta e três|cinquenta e quatro|cinquenta e cinco|cinquenta e seis|cinquenta e sete|cinquenta e oito|cinquenta e nove|sessenta|sessenta e um|sessenta e dois|sessenta e três|sessenta e quatro|sessenta e cinco|sessenta e seis|sessenta e sete|sessenta e oito|sessenta e nove|setenta|setenta e um|setenta e dois|setenta e três|setenta e quatro|setenta e cinco|setenta e seis|setenta e sete|setenta e oito|setenta e nove|oitenta|oitenta e um|oitenta e dois|oitenta e três|oitenta e quatro|oitenta e cinco|oitenta e seis|oitenta e sete|oitenta e oito|oitenta e nove|noventa|noventa e um|noventa e dois|noventa e três|noventa e quatro|noventa e cinco|noventa e seis|noventa e sete|noventa e oito|noventa e nove",
+  "hundreds": "cento|duzentos|trezentos|quatrocentos|quinhentos|seiscentos|setecentos|oitocentos|novecentos",
+  "thousand": [
+   "mil",
+   "{} mil"
+  ],
+  "million": [
+   "um milhão",
+   "{} milhões"
+  ],
+  "exact": {
+   "100": "cem"
+  },
+  "link": [
+   " e "
+  ],
+  "short": 1,
+  "zero": "zero",
+  "point": "ponto/vírgula",
+  "percent": "por cento",
+  "number": "número",
+  "half": "meio/meia/um meio",
+  "and": "e",
+  "$": "dólares/dólar/reais",
+  "€": "euros/euro",
+  "£": "libras/libra",
+  "said": {
+   "1": "uma",
+   "2": "duas",
+   "6": "meia",
+   "14": "quatorze",
+   "16": "dezasseis",
+   "17": "dezassete",
+   "19": "dezanove"
+  },
+  "nth": [
+   "º",
+   "ª",
+   "°",
+   "o",
+   "a"
+  ],
+  "ordinals10": [
+   "primeiro/primeira",
+   "segundo/segunda",
+   "terceiro/terceira",
+   "quarto/quarta",
+   "quinto/quinta",
+   "sexto/sexta",
+   "sétimo/sétima",
+   "oitavo/oitava",
+   "nono/nona",
+   "décimo/décima"
+  ]
+ },
+ "fr": {
+  "to99": "zéro|un|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze|treize|quatorze|quinze|seize|dix sept|dix huit|dix neuf|vingt|vingt et un|vingt deux|vingt trois|vingt quatre|vingt cinq|vingt six|vingt sept|vingt huit|vingt neuf|trente|trente et un|trente deux|trente trois|trente quatre|trente cinq|trente six|trente sept|trente huit|trente neuf|quarante|quarante et un|quarante deux|quarante trois|quarante quatre|quarante cinq|quarante six|quarante sept|quarante huit|quarante neuf|cinquante|cinquante et un|cinquante deux|cinquante trois|cinquante quatre|cinquante cinq|cinquante six|cinquante sept|cinquante huit|cinquante neuf|soixante|soixante et un|soixante deux|soixante trois|soixante quatre|soixante cinq|soixante six|soixante sept|soixante huit|soixante neuf|soixante dix|soixante et onze|soixante douze|soixante treize|soixante quatorze|soixante quinze|soixante seize|soixante dix sept|soixante dix huit|soixante dix neuf|quatre vingts|quatre vingt un|quatre vingt deux|quatre vingt trois|quatre vingt quatre|quatre vingt cinq|quatre vingt six|quatre vingt sept|quatre vingt huit|quatre vingt neuf|quatre vingt dix|quatre vingt onze|quatre vingt douze|quatre vingt treize|quatre vingt quatorze|quatre vingt quinze|quatre vingt seize|quatre vingt dix sept|quatre vingt dix huit|quatre vingt dix neuf",
+  "hundreds": "cent|deux cent|trois cent|quatre cent|cinq cent|six cent|sept cent|huit cent|neuf cent",
+  "thousand": [
+   "mille",
+   "{} mille"
+  ],
+  "million": [
+   "un million",
+   "{} millions"
+  ],
+  "exact": {
+   "200": "deux cents",
+   "300": "trois cents",
+   "400": "quatre cents",
+   "500": "cinq cents",
+   "600": "six cents",
+   "700": "sept cents",
+   "800": "huit cents",
+   "900": "neuf cents"
+  },
+  "zero": "zéro",
+  "hundred": "cent",
+  "point": "point/virgule",
+  "percent": "pour cent",
+  "number": "numéro",
+  "half": "demi/demie/un demi",
+  "and": "et",
+  "$": "dollars/dollar",
+  "€": "euros/euro",
+  "£": "livres/livre",
+  "said": {
+   "1": "une",
+   "70": "septante",
+   "80": "huitante",
+   "90": "nonante"
+  },
+  "nth": [
+   "er",
+   "re",
+   "ère",
+   "e",
+   "ème",
+   "eme"
+  ],
+  "ordinals10": [
+   "premier/première",
+   "deuxième/second/seconde",
+   "troisième",
+   "quatrième",
+   "cinquième",
+   "sixième",
+   "septième",
+   "huitième",
+   "neuvième",
+   "dixième"
+  ]
+ },
+ "de": {
+  "to99": "null|eins|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|elf|zwölf|dreizehn|vierzehn|fünfzehn|sechzehn|siebzehn|achtzehn|neunzehn|zwanzig|ein und zwanzig|zwei und zwanzig|drei und zwanzig|vier und zwanzig|fünf und zwanzig|sechs und zwanzig|sieben und zwanzig|acht und zwanzig|neun und zwanzig|dreißig|ein und dreißig|zwei und dreißig|drei und dreißig|vier und dreißig|fünf und dreißig|sechs und dreißig|sieben und dreißig|acht und dreißig|neun und dreißig|vierzig|ein und vierzig|zwei und vierzig|drei und vierzig|vier und vierzig|fünf und vierzig|sechs und vierzig|sieben und vierzig|acht und vierzig|neun und vierzig|fünfzig|ein und fünfzig|zwei und fünfzig|drei und fünfzig|vier und fünfzig|fünf und fünfzig|sechs und fünfzig|sieben und fünfzig|acht und fünfzig|neun und fünfzig|sechzig|ein und sechzig|zwei und sechzig|drei und sechzig|vier und sechzig|fünf und sechzig|sechs und sechzig|sieben und sechzig|acht und sechzig|neun und sechzig|siebzig|ein und siebzig|zwei und siebzig|drei und siebzig|vier und siebzig|fünf und siebzig|sechs und siebzig|sieben und siebzig|acht und siebzig|neun und siebzig|achtzig|ein und achtzig|zwei und achtzig|drei und achtzig|vier und achtzig|fünf und achtzig|sechs und achtzig|sieben und achtzig|acht und achtzig|neun und achtzig|neunzig|ein und neunzig|zwei und neunzig|drei und neunzig|vier und neunzig|fünf und neunzig|sechs und neunzig|sieben und neunzig|acht und neunzig|neun und neunzig",
+  "hundreds": "hundert/ein hundert|zwei hundert|drei hundert|vier hundert|fünf hundert|sechs hundert|sieben hundert|acht hundert|neun hundert",
+  "thousand": [
+   "tausend/ein tausend",
+   "{} tausend"
+  ],
+  "million": [
+   "eine million",
+   "{} millionen"
+  ],
+  "link": [
+   " ",
+   " und "
+  ],
+  "zero": "null",
+  "hundred": "hundert",
+  "point": "punkt/komma",
+  "percent": "prozent",
+  "number": "nummer",
+  "half": "halb/ein halb",
+  "and": "und",
+  "$": "dollar",
+  "€": "euro",
+  "£": "pfund",
+  "said": {
+   "1": "ein/eine",
+   "2": "zwo"
+  }
+ },
+ "nl": {
+  "to99": "nul|een|twee|drie|vier|vijf|zes|zeven|acht|negen|tien|elf|twaalf|dertien|veertien|vijftien|zestien|zeventien|achttien|negentien|twintig|een en twintig|twee ën twintig|drie ën twintig|vier en twintig|vijf en twintig|zes en twintig|zeven en twintig|acht en twintig|negen en twintig|dertig|een en dertig|twee ën dertig|drie ën dertig|vier en dertig|vijf en dertig|zes en dertig|zeven en dertig|acht en dertig|negen en dertig|veertig|een en veertig|twee ën veertig|drie ën veertig|vier en veertig|vijf en veertig|zes en veertig|zeven en veertig|acht en veertig|negen en veertig|vijftig|een en vijftig|twee ën vijftig|drie ën vijftig|vier en vijftig|vijf en vijftig|zes en vijftig|zeven en vijftig|acht en vijftig|negen en vijftig|zestig|een en zestig|twee ën zestig|drie ën zestig|vier en zestig|vijf en zestig|zes en zestig|zeven en zestig|acht en zestig|negen en zestig|zeventig|een en zeventig|twee ën zeventig|drie ën zeventig|vier en zeventig|vijf en zeventig|zes en zeventig|zeven en zeventig|acht en zeventig|negen en zeventig|tachtig|een en tachtig|twee ën tachtig|drie ën tachtig|vier en tachtig|vijf en tachtig|zes en tachtig|zeven en tachtig|acht en tachtig|negen en tachtig|negentig|een en negentig|twee ën negentig|drie ën negentig|vier en negentig|vijf en negentig|zes en negentig|zeven en negentig|acht en negentig|negen en negentig",
+  "hundreds": "honderd|twee honderd|drie honderd|vier honderd|vijf honderd|zes honderd|zeven honderd|acht honderd|negen honderd",
+  "thousand": [
+   "duizend",
+   "{} duizend"
+  ],
+  "million": [
+   "een miljoen",
+   "{} miljoen"
+  ],
+  "link": [
+   " ",
+   " en "
+  ],
+  "zero": "nul",
+  "hundred": "honderd",
+  "point": "punt/komma",
+  "percent": "procent",
+  "number": "nummer",
+  "half": "half/een half",
+  "and": "en",
+  "$": "dollar",
+  "€": "euro",
+  "£": "pond",
+  "nth": [
+   "e",
+   "ste",
+   "de"
+  ],
+  "ordinals10": [
+   "eerste",
+   "tweede",
+   "derde",
+   "vierde",
+   "vijfde",
+   "zesde",
+   "zevende",
+   "achtste",
+   "negende",
+   "tiende"
+  ]
+ },
+ "ru": {
+  "to99": "ноль|один|два|три|четыре|пять|шесть|семь|восемь|девять|десять|одиннадцать|двенадцать|тринадцать|четырнадцать|пятнадцать|шестнадцать|семнадцать|восемнадцать|девятнадцать|двадцать|двадцать один|двадцать два|двадцать три|двадцать четыре|двадцать пять|двадцать шесть|двадцать семь|двадцать восемь|двадцать девять|тридцать|тридцать один|тридцать два|тридцать три|тридцать четыре|тридцать пять|тридцать шесть|тридцать семь|тридцать восемь|тридцать девять|сорок|сорок один|сорок два|сорок три|сорок четыре|сорок пять|сорок шесть|сорок семь|сорок восемь|сорок девять|пятьдесят|пятьдесят один|пятьдесят два|пятьдесят три|пятьдесят четыре|пятьдесят пять|пятьдесят шесть|пятьдесят семь|пятьдесят восемь|пятьдесят девять|шестьдесят|шестьдесят один|шестьдесят два|шестьдесят три|шестьдесят четыре|шестьдесят пять|шестьдесят шесть|шестьдесят семь|шестьдесят восемь|шестьдесят девять|семьдесят|семьдесят один|семьдесят два|семьдесят три|семьдесят четыре|семьдесят пять|семьдесят шесть|семьдесят семь|семьдесят восемь|семьдесят девять|восемьдесят|восемьдесят один|восемьдесят два|восемьдесят три|восемьдесят четыре|восемьдесят пять|восемьдесят шесть|восемьдесят семь|восемьдесят восемь|восемьдесят девять|девяносто|девяносто один|девяносто два|девяносто три|девяносто четыре|девяносто пять|девяносто шесть|девяносто семь|девяносто восемь|девяносто девять",
+  "hundreds": "сто|двести|триста|четыреста|пятьсот|шестьсот|семьсот|восемьсот|девятьсот",
+  "thousand": [
+   "тысяча/одна тысяча",
+   "{} тысяч"
+  ],
+  "million": [
+   "миллион/один миллион",
+   "{} миллионов"
+  ],
+  "few": [
+   "{} тысячи",
+   "{} миллиона"
+  ],
+  "zero": "ноль",
+  "point": "точка/запятая",
+  "percent": "процентов/процента/процент",
+  "number": "номер",
+  "half": "половина/пол",
+  "and": "и",
+  "$": "долларов/доллара/доллар/баксов",
+  "€": "евро",
+  "£": "фунтов/фунта/фунт",
+  "said": {
+   "0": "нуль",
+   "1": "раз/одна/одно",
+   "2": "две"
+  }
+ },
+ "id": {
+  "to99": "nol|satu|dua|tiga|empat|lima|enam|tujuh|delapan|sembilan|sepuluh|sebelas|dua belas|tiga belas|empat belas|lima belas|enam belas|tujuh belas|delapan belas|sembilan belas|dua puluh|dua puluh satu|dua puluh dua|dua puluh tiga|dua puluh empat|dua puluh lima|dua puluh enam|dua puluh tujuh|dua puluh delapan|dua puluh sembilan|tiga puluh|tiga puluh satu|tiga puluh dua|tiga puluh tiga|tiga puluh empat|tiga puluh lima|tiga puluh enam|tiga puluh tujuh|tiga puluh delapan|tiga puluh sembilan|empat puluh|empat puluh satu|empat puluh dua|empat puluh tiga|empat puluh empat|empat puluh lima|empat puluh enam|empat puluh tujuh|empat puluh delapan|empat puluh sembilan|lima puluh|lima puluh satu|lima puluh dua|lima puluh tiga|lima puluh empat|lima puluh lima|lima puluh enam|lima puluh tujuh|lima puluh delapan|lima puluh sembilan|enam puluh|enam puluh satu|enam puluh dua|enam puluh tiga|enam puluh empat|enam puluh lima|enam puluh enam|enam puluh tujuh|enam puluh delapan|enam puluh sembilan|tujuh puluh|tujuh puluh satu|tujuh puluh dua|tujuh puluh tiga|tujuh puluh empat|tujuh puluh lima|tujuh puluh enam|tujuh puluh tujuh|tujuh puluh delapan|tujuh puluh sembilan|delapan puluh|delapan puluh satu|delapan puluh dua|delapan puluh tiga|delapan puluh empat|delapan puluh lima|delapan puluh enam|delapan puluh tujuh|delapan puluh delapan|delapan puluh sembilan|sembilan puluh|sembilan puluh satu|sembilan puluh dua|sembilan puluh tiga|sembilan puluh empat|sembilan puluh lima|sembilan puluh enam|sembilan puluh tujuh|sembilan puluh delapan|sembilan puluh sembilan",
+  "hundreds": "seratus|dua ratus|tiga ratus|empat ratus|lima ratus|enam ratus|tujuh ratus|delapan ratus|sembilan ratus",
+  "thousand": [
+   "seribu",
+   "{} ribu"
+  ],
+  "million": [
+   "satu juta",
+   "{} juta"
+  ],
+  "zero": "kosong/nol",
+  "point": "koma/titik",
+  "percent": "persen",
+  "number": "nomor",
+  "half": "setengah",
+  "and": "dan",
+  "$": "dolar",
+  "€": "euro",
+  "£": "pound"
+ }
+}
