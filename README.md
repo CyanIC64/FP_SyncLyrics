@@ -11,7 +11,7 @@ you. Everything runs in the browser: there is no server part, and your songs nev
 - **Splits words into syllables** in English, Spanish, Italian, Portuguese, French, German, Dutch, Russian, Indonesian and
   Malay, also when a song mixes them.
 - **Numbers and odd words**: 2004 or 24/7 are timed however they are sung, and any word can be given its sound without
-  changing the lyrics.
+  changing the lyrics. A word split into its letters, such as U-S-A, is also listened for by the sound of the letters.
 
 It opens songs in the `.feedpak` format, described [below](#the-feedpak-file).
 

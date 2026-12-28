@@ -1,7 +1,7 @@
 /* Fits known lyrics to a whole song at once. The model has scored, 50 times a second, how much the song sounds like
    each letter; one search over the whole song then finds the best way to sing all the lines in order, so a line that is
    hard to hear is held in place by the lines around it. A second pass measures how sure every word's place is. */
-import { NUMBER, isNumber, readings } from "./said.js";
+import { NUMBER, byLetter, isNumber, readings } from "./said.js";
 export const FPS = 50, FLOOR = -15;
 const READING_LEAD = 0.5, OTHER = 1, GAP_QUIET = 0.3, SCALE = 0.5, NEAR = 0.5, LOW = -1e18;
 /* a line that is sung again: its rhythm can be trusted when its words are on average SURE_LINE sure; an unsure repeat with
@@ -88,13 +88,14 @@ function spell(word, known) {
   }
   return out;
 }
-/* a word as the words it is said with, spread over its own characters. The model often writes a number in digits
-   itself: that is the reading AS_WRITTEN */
+/* a word as the words it is said with: one for each of its syllables when there are as many, else spread over its own
+   characters. The model often writes a number in digits itself: that is the reading AS_WRITTEN */
 const either = (a, b) => (a && a.length ? a : b());
 const AS_WRITTEN = "as written", HEARD_DIGITS = 0.3;            // and only when its digits were on average at least this likely
-function spellSaid(word, reading, known, kana = false) {
+function spellSaid({ w: word, syls }, reading, known, kana = false) {
   if (reading === AS_WRITTEN) return spell(word, known).map(([i, same]) => [i, same, false]);
-  const letters = reading.split(" ").flatMap((part) => either(kana && romaji(part, known), () => spell(part, known)).map(([, same], k) => [same, k === 0]));
+  const parts = reading.split(" "), letters = parts.flatMap((part, i) => either(kana && romaji(part, known), () => spell(part, known)).map(([, same], k) => [same, k === 0, i]));
+  if (parts.length > 1 && parts.length === syls.length) { const begin = []; let at = 0; for (const s of syls) { begin.push(at); at += s.length; } return letters.map(([same, fresh, i]) => [begin[i], same, fresh]); }
   return letters.map(([same, fresh], j) => [Math.floor(j * word.length / letters.length), same, fresh]);
 }
 const best = (h, t) => { let k = 0; for (let i = 1, o = t * h.cols; i < h.cols; i++) if (h.score[o + i] > h.score[o + k]) k = i; return k; };
@@ -145,14 +146,15 @@ const cut = (h, a, b) => ({ ...h, frames: b - a, score: h.score.subarray(a * h.c
 
 /* ── the fit. h: {score (frames x cols), frames, cols, chars, known, level}. States: 2k+1 = letter k, 2k = the gap
    before it. A number is tried in every way it can be said in its line's languages; the one that fits best is used. A word
-   that is given as sung differently is taken as that, a number also as it is written ── */
+   that is given as sung differently is taken as that, a number also as it is written. A word spelled out letter by letter is
+   also looked for by how its letters sound ── */
 export function fit(h, lines, progress = () => {}, languages = null) {
   const known = new Set([...h.known, ...h.chars]); known.delete("|"); known.delete("");
   const kana = kanaOf(h) && !lines.some((l) => l.some((w) => /[ぁ-ヿ]/.test(w.w)));
   const words = [], spelled = [], F = h.frames, col = new Map(h.chars.map((c, i) => [c, i]));
   lines.forEach((line, li) => line.forEach((x, wi) => {
     words.push({ ...x, line: li, wi, places: [], spans: [], sure: 0, heard: 0 });
-    spelled.push(x.given ? spellSaid(x.w, x.given, known, kana) : isNumber(x.w) ? [] : either(kana && romaji(x.w, known), () => spell(x.w, known)));
+    spelled.push(x.given ? spellSaid(x, x.given, known, kana) : isNumber(x.w) ? [] : either(kana && romaji(x.w, known), () => spell(x.w, known)));
   }));
   const sets = new Map(), scores = [];                          // the song's score for every letter in use
   const column = (same) => {
@@ -198,8 +200,9 @@ export function fit(h, lines, progress = () => {}, languages = null) {
   };
   /* settle how each number is said: fitted with the usual reading to find the place, then every reading against that
      stretch of the song, with the lines before and after it */
-  const numbers = words.map((w, n) => [n, isNumber(w.w) ? [...(spell(w.w, known).length ? [AS_WRITTEN] : []), ...(w.given ? [w.given] : readings(w.w, languages?.[w.line]))] : []]).filter(([, r]) => r.length);
-  const asSaid = (n, reading) => spellSaid(words[n].w, reading, known, kana && !!words[n].given);
+  const numbers = words.map((w, n) => [n, isNumber(w.w) ? [...(spell(w.w, known).length ? [AS_WRITTEN] : []), ...(w.given ? [w.given] : readings(w.w, languages?.[w.line]))]
+    : !kana && !w.given && byLetter(w.syls) ? [AS_WRITTEN, byLetter(w.syls)] : []]).filter(([, r]) => r.length);
+  const asSaid = (n, reading) => spellSaid(words[n], reading, known, kana && !!words[n].given);
   for (const [n, r] of numbers) { words[n].said = r[r.length > 1 && r[0] === AS_WRITTEN ? 1 : 0]; spelled[n] = asSaid(n, words[n].said); }
   if (numbers.some(([, r]) => r.length > 1)) {
     const all = layOut(words.keys()), N = 2 * all.tok.length + 1, { back, last } = search(scorer(all), F, skips(all.tok)), at = new Map();
@@ -304,5 +307,5 @@ export function timeLyrics(h, sheet, progress, languages, only) {
     tokens[tokens.length - 1].w += "+";
     if (own.reduce((n, [w]) => n + w.sure, 0) / own.length < SURE_LINE) check_lines.push({ line: li + 1, t, text: line.map((w) => w.w).join(" "), why: "hard to hear in the song, so its place is less sure" });
   });
-  return { tokens, aligned, info: { match_rate: words.filter((w) => w.heard >= HEARD_WORD).length / words.length, check_lines, numbers: words.filter((w) => w.said).map((w) => ({ line: w.line + 1, wi: w.wi, w: w.w, said: w.said })) }, words };
+  return { tokens, aligned, info: { match_rate: words.filter((w) => w.heard >= HEARD_WORD).length / words.length, check_lines, numbers: words.filter((w) => w.said && isNumber(w.w)).map((w) => ({ line: w.line + 1, wi: w.wi, w: w.w, said: w.said })) }, words };
 }

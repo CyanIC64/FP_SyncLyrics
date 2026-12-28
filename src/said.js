@@ -83,6 +83,12 @@ function englishTail(list, tail) {
   if (["st", "nd", "rd", "th"].includes(tail)) return last((x) => nth[x] || (x.endsWith("y") ? x.slice(0, -1) + "ieth" : x + "th"));
   return null;
 }
+/* how a word that is spelled out (U-S-A, every syllable one letter) sounds to the singing model: it writes what it
+   hears, so a sung A is an "ey". Nothing for any other word, also for a stutter or a long vowel (b-b-b, o-o-o) */
+export function byLetter(syls) {
+  const parts = syls.map((s) => s.toLowerCase());
+  return parts.length > 1 && new Set(parts).size > 1 && parts.every((p) => /^\p{L}$/u.test(p)) ? parts.map((p) => WORDS.en.letters[p] ?? p).join(" ") : "";
+}
 /* the ways a word can be said in each of the languages; none when it has no number in it */
 export function readings(word, languages = ["en"]) {
   const m = word.trim().match(PARTS); if (!m) return [];
