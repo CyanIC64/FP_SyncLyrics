@@ -78,7 +78,7 @@ body[data-step="text"] #stepText,body[data-step="timing"] #stepTiming,body[data-
   /* a faint line where a row of 30 characters usually ends (hyphens not counted); it scrolls with the text */
   background:linear-gradient(var(--rule),var(--rule)) calc(16px + var(--row30)) 0/1px 100% no-repeat local; --row30:13.2em; --rule:#ffffff1f }
 #text::placeholder{ color:var(--faint) }
-/* words that are sung as something else: underlined, drawn over the box in the same type */
+/* syllables that are sung as something else: underlined, drawn over the box in the same type */
 .paper{ flex:1 1 0; min-width:0; display:flex; position:relative; overflow:hidden }
 #marks{ position:absolute; left:16px; top:14px; font-size:17px; line-height:30px; white-space:pre; color:transparent; pointer-events:none; user-select:none }
 #marks div{ position:absolute; left:0 } #marks u{ text-decoration:none } #marks u.auto,#marks u.own{ text-decoration:underline 2px dotted var(--accent); text-underline-offset:5px; text-decoration-skip-ink:none } #marks u.own{ text-decoration-color:var(--warn) }
@@ -89,8 +89,8 @@ body[data-step="text"] #stepText,body[data-step="timing"] #stepTiming,body[data-
 #saidNote{ color:var(--good) } .mine{ color:var(--warn) !important }
 #saidWays{ border-top:1px solid var(--line); padding-top:8px; display:flex; flex-direction:column; gap:2px } #saidWays:empty{ display:none }
 #saidWays button{ border:0; border-radius:5px; background:transparent; color:var(--link); text-align:left; min-height:32px; padding:0 6px; margin:0 -6px; cursor:pointer } #saidWays button:hover{ background:var(--lift) }
-/* ... and in Timing and Check: how it is sung, small above the word */
-.w{ display:inline-block; text-align:center } .w>i{ display:block; font:400 16px/1.35 var(--f); color:var(--dim); white-space:nowrap; padding:0 6px } .w .syl:last-child{ margin-right:0 } #curLine .w,#selLine .w{ margin-right:.24em } #prevLine .w>i,#nextLine .w>i{ font-size:13px }
+/* ... and in Timing and Check: how it is sung, small above the syllable */
+.w{ display:inline-block; text-align:center } .w>i{ display:block; font:400 16px/1.35 var(--f); color:var(--dim); white-space:nowrap; padding:0 3px } .w.lo>i{ margin-left:-8px } .w.ro>i{ margin-right:-8px } .w .syl{ margin-right:0 } #curLine .w,#selLine .w{ margin-right:.24em } #curLine .w.cont,#selLine .w.cont{ margin-right:0 } #prevLine .w>i,#nextLine .w>i{ font-size:13px }
 .side{ flex:0 0 clamp(230px,calc(24vw/var(--z)),320px); display:flex; flex-direction:column; gap:20px; overflow:auto; min-height:0; padding:2px }
 .side h2{ font-size:15px; font-weight:600; margin-bottom:4px }
 .stack{ display:flex; flex-direction:column; gap:8px }
@@ -222,13 +222,13 @@ body[data-step="text"] #btnPlay kbd{ display:none }
       </div>
       <label class="tick"><input type="checkbox" id="sameLines"><span><b>Change repeated lines together</b><span class="dim small" id="sameNote"></span></span></label>
       <div class="stack" style="border-top:1px solid var(--line);padding-top:16px">
-        <div><h2>Sung differently</h2><p class="dim">Underlined words are sung as something else than they are written. Point at one to see or change it.</p></div>
-        <button type="button" class="b edge" id="btnSaid" title="For a number, a name or a short form, such as OMG: write how it is sung. The computer then listens for that">Set it for the word at the cursor</button>
+        <div><h2>Sung differently</h2><p class="dim">Underlined syllables are sung as something else than they are written. Point at one to see or change it.</p></div>
+        <button type="button" class="b edge" id="btnSaid" title="For a number, a name or a slurred word: write how the syllable is sung. The computer then listens for that">Set it for the syllable at the cursor</button>
         <div class="legend" style="margin:0"><span><i class="ul"></i>Found by the computer</span><span><i class="ul own"></i>Set by you</span></div>
       </div>
       <div class="legend"><span><i class="dot ok"></i>Has timing</span><span><i class="dot"></i>Not timed yet</span><span><i class="rule"></i>About 30 characters, the suggested length</span></div>
     </aside>
-    <div id="saidPop" role="dialog" aria-label="How this word is sung" hidden><label><span class="dim small">Sung as</span><input id="saidIn" autocomplete="off" spellcheck="false" placeholder="as it is written"></label><div class="small" id="saidNote"></div><div id="saidWays"></div></div>
+    <div id="saidPop" role="dialog" aria-label="How this syllable is sung" hidden><label><span class="dim small" id="saidWhat">Sung as</span><input id="saidIn" autocomplete="off" spellcheck="false" placeholder="as it is written"></label><div class="small" id="saidNote"></div><div id="saidWays"></div></div>
   </main>
 
   <main id="stepTiming">
@@ -258,8 +258,8 @@ body[data-step="text"] #btnPlay kbd{ display:none }
         <span class="nudge" id="nStart"><label class="dim" for="inspT">Start</label><button type="button" class="b edge sq" data-n="start" data-by="-10" aria-label="Start 10 milliseconds earlier">−</button><input id="inspT" autocomplete="off"><button type="button" class="b edge sq" data-n="start" data-by="10" aria-label="Start 10 milliseconds later">+</button></span>
         <span class="nudge" id="nEnd"><label class="dim" for="inspE">End</label><button type="button" class="b edge sq" data-n="end" data-by="-10" aria-label="End 10 milliseconds earlier">−</button><input id="inspE" autocomplete="off"><button type="button" class="b edge sq" data-n="end" data-by="10" aria-label="End 10 milliseconds later">+</button></span>
         <button type="button" class="b go" id="btnPlace"></button>
-        <span class="nudge" id="nSaid"><label class="dim" for="inspS">Sung as</label><input id="inspS" autocomplete="off" spellcheck="false" placeholder="as it is written"></span>
-        <span class="btns" id="again"><button type="button" class="b go" id="btnAgain" title="Fits this line to the song again, with the word as you wrote it">Time this word again</button><button type="button" class="b flat" id="btnBack"></button></span><span class="small" id="saidFrom" role="status"></span>
+        <span class="nudge" id="nSaid" title="How the selected syllable is sung, when that is not as it is written"><label class="dim" for="inspS">Sung as</label><input id="inspS" autocomplete="off" spellcheck="false" placeholder="as it is written"></span>
+        <span class="btns" id="again"><button type="button" class="b go" id="btnAgain" title="Fits this line to the song again, with its syllables sung as you wrote">Time this word again</button><button type="button" class="b flat" id="btnBack"></button></span><span class="small" id="saidFrom" role="status"></span>
         <span class="btns" id="clears"><button type="button" class="b flat" id="btnClear" title="Take this syllable's time away">Clear time</button><button type="button" class="b flat" id="btnClearAfter" title="Take the time away from this syllable and everything after it">Clear from here on</button></span>
       </div>
     </section>
@@ -374,12 +374,12 @@ function linesFromJson(d, depth = 0) {
   if (Array.isArray(d)) {
     if (!d.length) return null;
     if (d.some(x => x && typeof x === "object" && "w" in x)) return tokensToLines(d);
-    if (d.some(x => x && typeof x === "object" && Array.isArray(x.syls))) return cleanLines(d);
+    if (d.some(x => x && typeof x === "object" && Array.isArray(x.syls))) return cleanLines(d, true);
     if (d.every(x => typeof x === "string")) return textToLines(d.join("\n"));
     return null;
   }
   if (typeof d !== "object") return typeof d === "string" ? textToLines(d) : null;
-  if (Array.isArray(d.lines) && d.lines.some(l => l && Array.isArray(l.syls))) return cleanLines(d.lines);
+  if (Array.isArray(d.lines) && d.lines.some(l => l && Array.isArray(l.syls))) return cleanLines(d.lines, d.said_by !== "syllable");
   if (typeof d.syncedLyrics === "string" && d.syncedLyrics.trim()) return lrcToLines(d.syncedLyrics);
   if (typeof d.plainLyrics === "string" && d.plainLyrics.trim()) return textToLines(d.plainLyrics);
   for (const k of ["lyrics", "tokens", "data", "lines"]) {
@@ -409,19 +409,41 @@ function tokensToLines(tokens) {
 /* the words of a line, each as its syllables */
 const wordsOf = l => { const out = []; let w = null; l.syls.forEach(s => { if (!w) out.push(w = []); w.push(s); if (!s.cont) w = null; }); return out; };
 const wordText = w => w.map(s => s.text).join("");
-/* How a word is sung when that is not as it is written (2004, OMG), kept with its first syllable:
+/* How a syllable is sung when that is not as it is written (2004, the "way" of a-way):
      said   what the user set
      auto   what the computer found for a number that it timed; AS_WRITTEN when it heard it as it stands */
 const AS_WRITTEN = "as written";
-const sungAs = w => w[0].said || (w[0].auto !== AS_WRITTEN && w[0].auto) || "";
+const sungAs = s => s ? s.said || (s.auto !== AS_WRITTEN && s.auto) || "" : "";
+/* U-S-A: single letters are also listened for by their sound */
+const spelledOut = w => w.length > 1 && w.every(s => /^\p{L}$/u.test(s.text)) && new Set(w.map(s => s.text.toLowerCase())).size > 1;
+/* is this only what the syllable looks like? (a letter of a spelled-out word can be sung as just that letter: "a", not "ey") */
+const asItIs = (said, s, w) => normText(said) === normText(s.text) && !spelledOut(w);
+/* what a whole word is sung as, dealt out over its syllables by how much is written in each: 20-04, "two thousand and four"
+   -> "two thousand", "and four". Its words stay whole unless there are fewer of them than syllables (said.py's share) */
+function shareSaid(said, texts) {
+  const size = texts.map(t => Math.max(1, (t.match(/[\p{L}\p{N}]/gu) || []).length)), all = size.reduce((a, b) => a + b, 0);
+  const words = said.split(/\s+/).filter(Boolean), whole = words.length >= texts.length, parts = whole ? words : [...words.join("")], upto = [0];
+  for (const p of parts) upto.push(upto[upto.length - 1] + [...p].length);
+  let at = 0, written = 0;
+  return size.map((n, k) => {
+    written += n; const last = parts.length - (size.length - 1 - k), off = i => Math.abs(upto[i] * all - upto[parts.length] * written);
+    let end = Math.min(at + 1, parts.length); while (end < last && (k === size.length - 1 || off(end + 1) < off(end))) end++;
+    const part = parts.slice(at, end).join(whole ? " " : ""); at = end; return part;
+  });
+}
+function dealSaid(w, key, said) {
+  const parts = said === AS_WRITTEN ? w.map(() => said) : w.length === 1 ? [said] : shareSaid(said, w.map(s => s.text));
+  w.forEach((s, k) => { if (parts[k] && !(key === "said" && w.length > 1 && asItIs(parts[k], s, w))) s[key] = parts[k]; else delete s[key]; });
+}
 const cleanSaid = t => String(t ?? "").replace(/[-{}\[\]\s]+/g, " ").trim().slice(0, 200);
 const keepSaid = s => ({ ...(s.said ? { said: cleanSaid(s.said) } : {}), ...(s.auto ? { auto: cleanSaid(s.auto) } : {}) });
-/* the pack keeps them beside its lyrics: [{word: its number among the timed words, w, said, auto?}] */
-function saidList() {
+/* the pack keeps them beside its lyrics: [{word: its number among the timed words, syl: which of its syllables, w, said, auto?}].
+   A word of one syllable has no syl; a longer one without it is from when a saying was for the whole word */
+function saidList(lines = S.lines) {
   const out = []; let n = 0;
-  for (const w of S.lines.flatMap(wordsOf)) {
+  for (const w of lines.flatMap(wordsOf)) {
     if (w.every(s => s.t == null)) continue;
-    const { said, auto } = w[0]; if (said || auto) out.push({ word: n, w: wordText(w), said: said || auto, ...(said ? {} : { auto: true }) });
+    w.forEach(({ said, auto }, k) => { if (said || auto) out.push({ word: n, ...(w.length > 1 ? { syl: k } : {}), w: wordText(w), said: said || auto, ...(said ? {} : { auto: true }) }); });
     n++;
   }
   return out;
@@ -430,18 +452,20 @@ function giveSaid(lines, list) {
   const words = lines.flatMap(wordsOf);
   for (const x of Array.isArray(list) ? list : []) {
     const w = [0, 1, -1, 2, -2].map(d => words[+x?.word + d]).find(w => w && wordText(w) === String(x.w)), said = cleanSaid(x?.said);
-    if (w && said) w[0][x.auto ? "auto" : "said"] = said;
+    if (w && said) { if (x.syl == null) dealSaid(w, x.auto ? "auto" : "said", said); else if (w[+x.syl]) w[+x.syl][x.auto ? "auto" : "said"] = said; }
   }
   return lines;
 }
-/* a saved session, cleaned the same way */
-function cleanLines(lines) {
-  return (Array.isArray(lines) ? lines : []).map(l => ({
+/* a saved session, cleaned the same way. byWord: from when a saying was for the whole word and kept with its first syllable */
+function cleanLines(lines, byWord) {
+  const out = (Array.isArray(lines) ? lines : []).map(l => ({
     syls: (Array.isArray(l?.syls) ? l.syls : [])
       .filter(s => s && typeof s === "object" && String(s.text ?? "").trim())
       .map(s => ({ text: String(s.text).trim(), cont: !!s.cont, t: numOrNull(s.t), d: numOrNull(s.d), ...keepSaid(s) })),
     ...(typeof l?.why === "string" && l.why ? { why: l.why } : {}),
   })).filter(l => l.syls.length);
+  if (byWord) for (const w of out.flatMap(wordsOf)) if (w.length > 1) for (const key of ["said", "auto"]) if (w[0][key]) dealSaid(w, key, w[0][key]);
+  return out;
 }
 
 // ── broken lyrics ─────────────────────────────────────────────────────────
@@ -586,7 +610,9 @@ function carryWords(oldFlat, newLines) {
   while (i < n && j < m) {
     if (a[i].key !== b[j].key) { if (L[i + 1][j] >= L[i][j + 1]) i++; else j++; continue; }
     const from = a[i++].syls, to = b[j++].syls;
-    Object.assign(to[0], keepSaid(from[0]));
+    if (cut({ syls: from }) === cut({ syls: to })) to.forEach((s, k) => Object.assign(s, keepSaid(from[k])));
+    else for (const key of ["said", "auto"]) if (from.some(s => s[key]))
+      dealSaid(to, key, from.every(s => s[key] === AS_WRITTEN) ? AS_WRITTEN : from.map(s => s[key] && s[key] !== AS_WRITTEN ? s[key] : s.text).join(" "));
     if (cut({ syls: from }) === cut({ syls: to })) { to.forEach((s, k) => { if (s.t == null && from[k].t != null) shared++; s.t = from[k].t; s.d = from[k].d; }); continue; }
     if (from.some(s => s.t == null)) continue;
     const last = from[from.length - 1], t0 = from[0].t, t1 = Math.max(t0 + 0.03 * to.length, last.t + (last.d ?? 0.25));
@@ -617,7 +643,7 @@ async function saveProject() {
   if (!S.lines.length || M.on) return;         // an emptied text box, or timings half-way through "Time it for me", are not worth remembering
   try {
     await WEB.fetch("/api/project", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ lines: packLines(S.lines), offset: S.offset, mode: S.mode, cursor: S.cursor }) });
+      body: JSON.stringify({ lines: packLines(S.lines), said_by: "syllable", offset: S.offset, mode: S.mode, cursor: S.cursor }) });
   } catch (e) { /* project autosave is best-effort */ }
 }
 function notice(html, cls = "", a = null, b = null, close = "Close") {
@@ -825,8 +851,10 @@ $("way").onclick = e => { const b = e.target.closest("button"); if (!b || M.on) 
 // ── drawing the page ──────────────────────────────────────────────────────
 const sylBtn = (s, cls, title = "") => `<button type="button" class="syl ${cls}${s.cont ? " cont" : ""}" data-i="${s.fi}"${title ? ` title="${title}"` : ""}>${escapeHtml(s.text)}</button>`;
 /* a line, with how a word is sung small above it */
-const lineHtml = (l, btn) => wordsOf(l).map(w => { const a = sungAs(w), b = w.map(btn).join(""); return a ? `<span class="w"><i>${escapeHtml(a)}</i>${b}</span>` : b; }).join("");
-const plainHtml = l => l ? wordsOf(l).map(w => { const a = sungAs(w), b = escapeHtml(wordText(w)); return a ? `<span class="w"><i>${escapeHtml(a)}</i>${b}</span>` : b; }).join(" ") : "";
+/* ... it hangs over a little to the left and right where nothing else is in its way, so that the word stays together */
+const withSung = (l, k, b) => { const s = l.syls[k], a = sungAs(s), lo = k && !sungAs(l.syls[k - 1]), ro = !sungAs(l.syls[k + 1]); return a ? `<span class="w${s.cont ? " cont" : ""}${lo ? " lo" : ""}${ro ? " ro" : ""}"><i>${escapeHtml(a)}</i>${b}</span>` : b; };
+const lineHtml = (l, btn) => l.syls.map((s, k) => withSung(l, k, btn(s))).join("");
+const plainHtml = l => l ? l.syls.map((s, k) => withSung(l, k, escapeHtml(s.text)) + (s.cont ? "" : " ")).join("").trim() : "";
 function render() {
   S.flat.forEach((s, i) => { s.fi = i; });
   S.bad = orderConflicts(); S.reasons = S.lines.map(reasonOf);
@@ -909,9 +937,9 @@ function renderCheck() {
   setText($("selText"), cur.text);
   $("nStart").hidden = $("nEnd").hidden = $("btnClear").hidden = !ok; $("btnPlace").hidden = ok || blank;
   $("btnClearAfter").hidden = !S.flat.slice(S.sel).some(s => s.t != null);
-  const w = wordAt(S.sel), own = w[0].said, found = !own && sungAs(w);
-  if (document.activeElement !== $("inspS")) $("inspS").value = sungAs(w);
-  $("again").hidden = !own; $("btnAgain").disabled = S.again === true; setText($("btnAgain"), S.again === true ? "Timing it again" : "Time this word again"); setText($("btnBack"), w[0].auto || isNum(w) ? "Back to automatic" : "Sing it as written");
+  const w = wordAt(S.sel), own = cur.said, found = !own && sungAs(cur);
+  if (document.activeElement !== $("inspS")) $("inspS").value = sungAs(cur);
+  $("again").hidden = !w.some(s => s.said); $("btnBack").hidden = !own; $("btnAgain").disabled = S.again === true; setText($("btnAgain"), S.again === true ? "Timing it again" : "Time this word again"); setText($("btnBack"), backTo(cur, w));
   setText($("saidFrom"), S.again === w[0].fi ? "Timed again" : found ? "Found by the computer" : "");
   if (ok) {
     if (document.activeElement !== $("inspT")) $("inspT").value = fmtT(cur.t);
@@ -1015,9 +1043,9 @@ function drawTimeline() {
   };
   S.flat.forEach((s, i) => { if (i !== S.sel) block(i); });
   if (S.flat[S.sel]) block(S.sel);
-  cx.font = `${(check ? 14 : 12) * dpr}px "Segoe UI","Yu Gothic UI","Malgun Gothic",system-ui,sans-serif`;         // how a word is sung, above its block
+  cx.font = `${(check ? 14 : 12) * dpr}px "Segoe UI","Yu Gothic UI","Malgun Gothic",system-ui,sans-serif`;         // how a syllable is sung, above its block
   for (let i = S.flat.length - 1, edge = W; i >= 0; i--) {
-    const s = S.flat[i], a = s.t != null && !S.flat[i - 1]?.cont ? sungAs([s]) : ""; if (!a) continue;
+    const s = S.flat[i], a = s.t != null ? sungAs(s) : ""; if (!a) continue;
     const x = xOf(s.t, v), w = Math.min(cx.measureText(a).width + 8 * dpr, edge - x); if (x > W || x + w < 0 || w < 12 * dpr) continue;
     cx.save(); cx.beginPath(); cx.rect(x, top - 18 * dpr, w, 17 * dpr); cx.clip(); cx.fillStyle = "#0a0f14d0"; cx.fillRect(x, top - 18 * dpr, w, 17 * dpr);
     cx.fillStyle = !check || s.li === selLi ? "#d9e6ee" : "#8a9dab"; cx.fillText(a, x + 2 * dpr, top - 9 * dpr); cx.restore(); edge = x - 4 * dpr;
@@ -1218,56 +1246,59 @@ function typedTime(el, which) {
 }
 typedTime($("inspT"), "start"); typedTime($("inspE"), "end");
 
-// ── words that are sung as something else than they are written ───────────
+// ── syllables that are sung as something else than they are written ───────
 const isNum = w => /[\d&½]/.test(wordText(w));
 const wordAt = i => { const s = S.flat[i]; return s && wordsOf(S.lines[s.li]).find(w => w.includes(s)); };
-/* i: a syllable of the word. No text, or what it is anyway, takes the user's own away. With "Change repeated lines
-   together" on, the lines that say the same are sung the same. Returns how many of those there were, or -1: no change */
+const backTo = (s, w) => s.auto || isNum(w) || spelledOut(w) ? "Back to automatic" : "Sing it as written";
+/* i: the syllable. No text, or what it is anyway, takes the user's own away. With "Change repeated lines together" on,
+   the lines that say the same are sung the same. Returns how many of those there were, or -1: no change */
 function setSaid(i, text) {
   const w = wordAt(i); if (!w) return -1;
-  const own = normText(wordText(w)); let said = cleanSaid(text);
-  if (said === w[0].auto || normText(said) === own) said = "";
-  if ((w[0].said || "") === said) return -1;
+  const own = S.flat[i], j = w.indexOf(own), cut = w => w.map(s => normText(s.text)).join("-"); let said = cleanSaid(text);
+  if (said === own.auto || asItIs(said, own, w)) said = "";
+  if ((own.said || "") === said) return -1;
   push(); S.again = null;
-  const l = S.lines[w[0].li], k = wordsOf(l).findIndex(x => x[0] === w[0]), key = keyOfLine(l);
-  const same = $("sameLines").checked && key ? S.lines.filter(x => x !== l && keyOfLine(x) === key).map(x => wordsOf(x)[k]).filter(x => x && normText(wordText(x)) === own) : [];
-  for (const [s] of [w, ...same]) if (said) s.said = said; else delete s.said;
+  const l = S.lines[own.li], k = wordsOf(l).findIndex(x => x[0] === w[0]), key = keyOfLine(l);
+  const same = $("sameLines").checked && key ? S.lines.filter(x => x !== l && keyOfLine(x) === key).map(x => wordsOf(x)[k]).filter(x => x && cut(x) === cut(w)).map(x => x[j]) : [];
+  for (const s of [own, ...same]) if (said) s.said = said; else delete s.said;
   if (S.base) S.base = packLines(S.lines);
   markDirty(); S.saved = sameAsPack(); render();
   return same.length;
 }
-/* the usual ways to say a number, in the languages of its line; asked once for the lyrics as they are */
+/* the usual ways to say a number, in the languages of its line, or the part of them for one of its syllables; asked once
+   for the lyrics as they are */
 const WAYS = { text: null, lines: null };
-async function waysOf(w) {
+async function waysOf(w, j) {
   const text = S.lines.map(say).join("\n"), t = wordText(w).match(REF_WORD);
   if (!isNum(w) || t?.length !== 1) return [];
   if (WAYS.text !== text) { WAYS.text = text; WAYS.lines = WEB.fetch("/api/readings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, lang: S.info.language || "" }) }).then(r => r.json()).then(r => r.lines || []).catch(() => []); }
-  return (await WAYS.lines)[w[0].li]?.[t[0]] || [];
+  return [...new Set(((await WAYS.lines)[w[0].li]?.[t[0]] || []).map(x => shareSaid(x, w.map(s => s.text))[j]))].filter(Boolean);
 }
-/* the pop-up at a word in the Text step: opens when it is pointed at, stays while it is used */
+/* the pop-up at a syllable in the Text step: opens when it is pointed at, stays while it is used */
 const SP = { i: -1, on: false, timer: 0 };
 const saidMark = () => $("marks").querySelector(`u[data-i="${SP.i}"]`);
 function saidOpen(i, focus = false) {
-  clearTimeout(SP.timer); SP.i = i; SP.on = true; marksUpdate(); $("saidIn").value = sungAs(wordAt(i)); $("saidPop").hidden = false; saidFill(); if (focus) { $("saidIn").focus(); $("saidIn").select(); }
+  clearTimeout(SP.timer); SP.i = i; SP.on = true; marksUpdate(); $("saidIn").value = sungAs(S.flat[i]); $("saidPop").hidden = false; saidFill(); if (focus) { $("saidIn").focus(); $("saidIn").select(); }
 }
 function saidClose() {
   clearTimeout(SP.timer); if (!SP.on) return;
   const i = SP.i; SP.on = false; SP.i = -1; $("saidPop").hidden = true;
-  if (wordAt(i) && $("saidIn").value !== sungAs(wordAt(i))) saidSet(i, $("saidIn").value); else marksUpdate();
+  if (S.flat[i] && $("saidIn").value !== sungAs(S.flat[i])) saidSet(i, $("saidIn").value); else marksUpdate();
 }
 function saidSet(i, text) { const n = setSaid(i, text); if (n > 0) textNote(`Also set in ${plural(n, "identical line")}.`); }
 async function saidFill() {
   const i = SP.i, w = wordAt(i); if (!w) { saidClose(); return; }
-  const { said, auto } = w[0], now = sungAs(w);
-  setText($("saidNote"), said ? "Set by you. The next timing uses it." : now ? "Found by the computer: it fits the song best" : auto ? "The computer heard it as it is written" : isNum(w) ? "The computer finds this out when it times the song" : "Write how it is sung, such as “oh em gee” for OMG");
+  const s = S.flat[i], { said, auto } = s, now = sungAs(s);
+  setText($("saidWhat"), w.length > 1 ? `“${s.text}” sung as` : "Sung as");
+  setText($("saidNote"), said ? "Set by you. The next timing uses it." : now ? "Found by the computer: it fits the song best" : auto ? "The computer heard it as it is written" : isNum(w) ? "The computer finds this out when it times the song" : spelledOut(w) ? "The computer also listens for the sound of this letter" : w.length > 1 ? "Write how this syllable is sung" : "Write how it is sung, such as “oh em gee” for OMG");
   $("saidNote").className = "small" + (said ? " mine" : now ? "" : " dim");
   const draw = ways => { setHtml($("saidWays"), [...(ways.length ? [`<span class="dim small">${now ? "Other ways" : "Ways"} to sing it</span>`] : []), ...ways.map(x => `<button type="button" data-w="${escapeHtml(x)}">${escapeHtml(x)}</button>`),
-    ...(said ? [`<button type="button" data-w="">${auto || isNum(w) ? "Back to automatic" : "Sing it as written"}</button>`] : [])].join("")); saidPlace(); };
+    ...(said ? [`<button type="button" data-w="">${backTo(s, w)}</button>`] : [])].join("")); saidPlace(); };
   draw([]);
-  const ways = (await waysOf(w)).filter(x => x !== now).slice(0, 5);
-  if (SP.on && SP.i === i && sungAs(wordAt(i) || w) === now) draw(ways);
+  const ways = (await waysOf(w, w.indexOf(s))).filter(x => x !== now).slice(0, 5);
+  if (SP.on && SP.i === i && sungAs(S.flat[i]) === now) draw(ways);
 }
-function saidPlace(moved = false) {                         // under the word, or above it where there is no room; gone when the word is scrolled away
+function saidPlace(moved = false) {                         // under the syllable, or above it where there is no room; gone when it is scrolled away
   const u = saidMark(), box = $("saidPop"), m = $("stepText"); if (!u) return;
   if (moved) { const a = u.getBoundingClientRect(), b = $("text").getBoundingClientRect(); if (a.bottom < b.top || a.top > b.bottom || a.right < b.left || a.left > b.right) { saidClose(); return; } }
   const o = m.getBoundingClientRect(), k = o.width / m.offsetWidth || 1, r = u.getBoundingClientRect(), h = box.offsetHeight, up = (r.top - o.top) / k - 6 - h, down = (r.bottom - o.top) / k + 4;
@@ -1287,24 +1318,24 @@ $("text").addEventListener("pointerleave", () => { SP.over = null; if (!SP.on) c
 $("saidPop").addEventListener("pointerenter", () => { SP.away = false; clearTimeout(SP.timer); });
 $("saidPop").addEventListener("pointerleave", saidLeave);
 $("saidIn").onblur = e => { if (SP.on && !$("saidPop").contains(e.relatedTarget) && !$("saidPop").matches(":hover")) saidClose(); };
-$("saidIn").onchange = () => { if (SP.on) { saidSet(SP.i, $("saidIn").value); if (SP.on) { $("saidIn").value = sungAs(wordAt(SP.i)); saidFill(); } } };
+$("saidIn").onchange = () => { if (SP.on) { saidSet(SP.i, $("saidIn").value); if (SP.on) { $("saidIn").value = sungAs(S.flat[SP.i]); saidFill(); } } };
 $("saidPop").onkeydown = e => {
-  if (e.key === "Escape") { $("saidIn").value = sungAs(wordAt(SP.i)); saidClose(); $("text").focus(); }
+  if (e.key === "Escape") { $("saidIn").value = sungAs(S.flat[SP.i]); saidClose(); $("text").focus(); }
   else if (e.key === "Enter" && e.target === $("saidIn")) { saidClose(); $("text").focus(); }
   else return;
   e.preventDefault(); e.stopPropagation();
 };
-$("saidWays").onclick = e => { const b = e.target.closest("button"); if (!b) return; saidSet(SP.i, b.dataset.w); $("saidIn").value = sungAs(wordAt(SP.i)); saidFill(); };
+$("saidWays").onclick = e => { const b = e.target.closest("button"); if (!b) return; saidSet(SP.i, b.dataset.w); $("saidIn").value = sungAs(S.flat[SP.i]); saidFill(); };
 $("btnSaid").onclick = () => {
-  const T = $("text"), rows = T.value.split("\n"), r = caretRow(T), col = T.selectionStart - rows.slice(0, r).reduce((n, x) => n + x.length + 1, 0), at = rowWords(rows[r] || "");
+  const T = $("text"), rows = T.value.split("\n"), r = caretRow(T), col = T.selectionStart - rows.slice(0, r).reduce((n, x) => n + x.length + 1, 0), at = rowSyls(rows[r] || "");
   let j = at.findIndex(([a, b]) => col >= a && col <= b); if (j < 0) j = at.findIndex(([a]) => a > col); if (j < 0) j = at.length - 1;
-  const w = j >= 0 && wordsOf(S.lines[rows.slice(0, r).filter(isRow).length])[j];
-  if (w) { const y = 14 + r * 30; if (y < T.scrollTop || y + 30 > T.scrollTop + T.clientHeight) { T.scrollTop = y - T.clientHeight / 3; marksMove(); } saidOpen(w[0].fi, true); } else textNote("Put the cursor in a word first.", true);
+  const s = j >= 0 && S.lines[rows.slice(0, r).filter(isRow).length].syls[j];
+  if (s) { const y = 14 + r * 30; if (y < T.scrollTop || y + 30 > T.scrollTop + T.clientHeight) { T.scrollTop = y - T.clientHeight / 3; marksMove(); } saidOpen(s.fi, true); } else textNote("Put the cursor in a word first.", true);
 };
-/* Check: the same for the selected word. Its line is then fitted to the song again, in the room between the lines
+/* Check: the same for the selected syllable. Its line is then fitted to the song again, in the room between the lines
    beside it; the line's other words stay where they are unless they turn out to be somewhere else */
-$("inspS").onchange = () => { const n = setSaid(S.sel, $("inspS").value); $("inspS").value = sungAs(wordAt(S.sel)); if (n > 0) notice(`Also set in ${plural(n, "identical line")}.`); };
-$("inspS").onkeydown = e => { if (e.key === "Enter") $("inspS").blur(); if (e.key === "Escape") { $("inspS").value = sungAs(wordAt(S.sel)); $("inspS").blur(); } };
+$("inspS").onchange = () => { const n = setSaid(S.sel, $("inspS").value); $("inspS").value = sungAs(S.flat[S.sel]); if (n > 0) notice(`Also set in ${plural(n, "identical line")}.`); };
+$("inspS").onkeydown = e => { if (e.key === "Enter") $("inspS").blur(); if (e.key === "Escape") { $("inspS").value = sungAs(S.flat[S.sel]); $("inspS").blur(); } };
 async function retime(pushed = false) {
   const w = wordAt(S.sel), li = w?.[0].li, map = mergeMap(), r = map.refLine.indexOf(li); if (r < 0 || S.again === true) return;
   const at = lineStart(li), syls = S.lines[li].syls, sp = lineSpan(li), len = s => s.d ?? 0.25;
@@ -1332,7 +1363,7 @@ async function retime(pushed = false) {
   S.again = w[0].fi; markDirty(); fit(li); render();
 }
 $("btnAgain").onclick = () => retime();
-$("btnBack").onclick = () => { const w = wordAt(S.sel); if (w?.[0].said) { setSaid(S.sel, ""); retime(true); } };
+$("btnBack").onclick = () => { if (S.flat[S.sel]?.said) { setSaid(S.sel, ""); retime(true); } };
 
 // ── Text ──────────────────────────────────────────────────────────────────
 const isRow = r => textToLines(r).length > 0;
@@ -1356,14 +1387,16 @@ function rowWords(row) {
   const r = row.replace(/\[[^\]]*\]/g, m => " ".repeat(m.length)); if (r.trim().startsWith("#")) return [];
   return [...r.matchAll(/\S+/g)].filter(m => /[^-]/.test(m[0])).map(m => [m.index, m.index + m[0].length]);
 }
-/* the words that are sung differently, and the numbers: only these are drawn, each after the text in front of it */
+/* ... and their syllables */
+const rowSyls = row => rowWords(row).flatMap(([a, b]) => [...row.slice(a, b).matchAll(/[^-]+/g)].map(m => [a + m.index, a + m.index + m[0].length]));
+/* the syllables that are sung differently, and the numbers: only these are drawn, each after the text in front of it */
 function marksUpdate() {
   let k = -1;
   setHtml($("marks"), $("text").value.split("\n").map((row, r) => {
-    const at = rowWords(row); if (!at.length || !S.lines[++k]) return "";
-    let html = "", pos = 0;
-    wordsOf(S.lines[k]).forEach((w, j) => { const a = sungAs(w); if (!at[j] || !(a || isNum(w) || w[0].fi === SP.i)) return;
-      html += `${escapeHtml(row.slice(pos, at[j][0]))}<u data-i="${w[0].fi}" class="${w[0].said ? "own" : a ? "auto" : ""}">${escapeHtml(row.slice(...at[j]))}</u>`; pos = at[j][1]; });
+    const at = rowSyls(row); if (!at.length || !S.lines[++k]) return "";
+    let html = "", pos = 0, j = -1;
+    wordsOf(S.lines[k]).forEach(w => w.forEach(s => { const a = sungAs(s); if (!at[++j] || !(a || isNum(w) || s.fi === SP.i)) return;
+      html += `${escapeHtml(row.slice(pos, at[j][0]))}<u data-i="${s.fi}" class="${s.said ? "own" : a ? "auto" : ""}">${escapeHtml(row.slice(...at[j]))}</u>`; pos = at[j][1]; }));
     return html && `<div style="top:${r * 30}px">${html}</div>`;
   }).join(""));
   marksMove();
@@ -1410,7 +1443,7 @@ function applyText() {
   S.cursor = firstUntimed(); S.sel = lines.length ? 0 : -1;
   markDirty(); S.saved = sameAsPack(); render();
 }
-$("text").addEventListener("input", () => { SP.over = null; if (SP.on) { $("saidIn").value = sungAs(wordAt(SP.i)); saidClose(); } textNote(""); liveCopy(); applyText(); });
+$("text").addEventListener("input", () => { SP.over = null; if (SP.on) { $("saidIn").value = sungAs(S.flat[SP.i]); saidClose(); } textNote(""); liveCopy(); applyText(); });
 try { $("sameLines").checked = localStorage.getItem("lyric-same-lines") !== "0"; } catch (e) { $("sameLines").checked = true; }
 $("sameLines").onchange = e => { try { localStorage.setItem("lyric-same-lines", e.target.checked ? "1" : "0"); } catch (x) { /* private mode */ } liveReset(); };
 $("btnAuto").onclick = async () => {
@@ -1474,11 +1507,11 @@ const REF_WORD = /[$€£#]?[.,]?\d(?:[\d.,:\/'’]*\d)?(?:[%$€£ºª°½]|['�
 function mergeMap() {
   const words = [], byRef = new Map(), refLine = [];
   S.lines.forEach((l, li) => {
-    let cur = null, wi = 0;                                       // (a word that is sung differently is one word)
+    let cur = null, wi = 0;                                       // (a word with a syllable that is sung differently is one word)
     const r = refLine.length; let any = false;
     l.syls.forEach((sy, k) => {
-      if (!cur) cur = { idx: [], text: "", refs: [], got: new Map(), said: sy.said };
-      cur.idx.push(lineStart(li) + k); cur.text += sy.text;
+      if (!cur) cur = { idx: [], text: "", refs: [], got: new Map(), said: false };
+      cur.said ||= !!sy.said; cur.idx.push(lineStart(li) + k); cur.text += sy.text;
       if (!sy.cont || k === l.syls.length - 1) {
         const n = cur.said ? 1 : (cur.text.match(REF_WORD) || []).length;
         for (let j = 0; j < n; j++) { const key = `${r}:${wi++}`; cur.refs.push(key); byRef.set(key, cur); any = true; }
@@ -1489,12 +1522,15 @@ function mergeMap() {
   });
   return { words, byRef, refLine };
 }
-/* the lyrics as they are sent off to be timed. What a word is sung as follows it in braces: 2004{two thousand and four} */
+/* the lyrics as they are sent off to be timed. What a syllable is sung as follows it in braces: 2004{two thousand and four} */
 function sheetLine(l) {
   return wordsOf(l).map(w => {
-    const t = w.map(s => s.text).join("-"); if (!w[0].said) return t.replace(/[{}]/g, " ");
-    const core = t.replace(/^[^\p{L}\p{N}$€£#.,&½]+|[^\p{L}\p{N}%$€£ºª°½&]+$/gu, ""), m = core.replace(/-/g, "").match(REF_WORD);
-    return `${!m ? "x" : m[0] === core.replace(/-/g, "") ? core : m[0]}{${w[0].said}}`;
+    if (!w.some(s => s.said)) return w.map(s => s.text).join("-").replace(/[{}]/g, " ");
+    // it has to stay one word: without the signs around it, or around each syllable (O.M.G.), else with an x for each
+    const head = t => t.replace(/^[^\p{L}\p{N}$€£#.,&½]+/u, ""), tail = t => t.replace(/[^\p{L}\p{N}%$€£ºª°½&]+$/u, ""), n = w.length - 1;
+    const one = parts => parts.every(Boolean) && parts.join("").match(REF_WORD)?.[0] === parts.join("");
+    const parts = [w.map((s, k) => (t => k === n ? tail(t) : t)(k ? s.text : head(s.text))), w.map(s => s.text.replace(/[^\p{L}\p{N}]+/gu, ""))].find(one);
+    return w.map((s, k) => { const sung = s.said || (parts ? "" : cleanSaid(s.text)); return (parts ? parts[k] : "x") + (sung ? `{${sung}}` : ""); }).join("-");
   }).join(" ");
 }
 const sheetText = map => map.refLine.map(li => sheetLine(S.lines[li])).join("\n") + "\n";
@@ -1514,7 +1550,12 @@ function tokensToWords(tokens) {
 }
 /* how the numbers were found to be sung */
 function takeNumbers(numbers, byRef) {
-  for (const x of numbers || []) { const pw = byRef.get(`${x.line - 1}:${x.wi}`), s = pw && S.flat[pw.idx[0]]; if (s && pw.refs.length === 1 && !s.said) s.auto = cleanSaid(x.said); }
+  for (const x of numbers || []) {
+    const pw = byRef.get(`${x.line - 1}:${x.wi}`); if (pw?.refs.length !== 1) continue;
+    const own = pw.idx.map(i => S.flat[i]), found = own.map(() => ({})), parts = x.syls?.length === own.length ? x.syls : null;
+    if (!parts) { found.forEach((f, k) => { f.text = own[k].text; }); dealSaid(found, "auto", x.said); }
+    own.forEach((s, k) => { if (!s.said) s.auto = cleanSaid(parts ? parts[k] : found[k].auto) || AS_WRITTEN; });
+  }
 }
 /* put a merged word's syllable timings onto the sheet's syllables of that word */
 function mergeFill(w) {
@@ -1752,7 +1793,7 @@ async function blobUrl(path) {
 }
 /* are the lyrics on the page the ones in the pack? */
 function sameAsPack() {
-  const a = linesToTokens(), b = (S.info.lyrics || []).filter(t => String(t.w ?? "").trim()), key = list => JSON.stringify((list || []).map(x => [+x?.word, String(x?.w), String(x?.said), !!x?.auto]));
+  const a = linesToTokens(), b = (S.info.lyrics || []).filter(t => String(t.w ?? "").trim()), key = list => JSON.stringify((list || []).map(x => [+x?.word, +(x?.syl ?? 0), String(x?.w), String(x?.said), !!x?.auto]));
   return key(saidList()) === key(S.info.said) && a.length === b.length && S.flat.every(s => s.t != null) && a.every((t, i) => t.w === String(b[i].w) && Math.abs(t.t - b[i].t) < 0.002 && Math.abs(t.d - Math.max(0.03, b[i].d)) < 0.002);
 }
 function showLines(lines) {                              // a whole new set of lyrics
@@ -1784,11 +1825,11 @@ new ResizeObserver(() => resize()).observe(cv); new ResizeObserver(() => resize(
   setRate(1); setMode("tap"); setOffset(0);
   const info = await WEB.fetch("/api/info").then(r => r.json());
   if (info.error) { setText($("sub"), ""); notice(`<b>This song could not be opened.</b> ${escapeHtml(info.error)}`, "err"); return; }
-  S.info = info;
+  S.info = info; info.said = saidList(giveSaid(tokensToLines(info.lyrics), info.said));       // (also from before each syllable had its own)
   $("title").textContent = info.title || info.pack; $("sub").textContent = [info.artist, info.pack].filter(Boolean).join(" · "); $("sub").title = info.pack;
   document.title = `Sync Lyrics · ${info.title || info.pack}`;
   let lines = [];
-  const session = cleanLines(info.project?.lines);
+  const session = cleanLines(info.project?.lines, info.project?.said_by !== "syllable");
   if (session.length) { lines = session; setOffset(+info.project.offset || 0); setMode(info.project.mode === "hold" ? "hold" : "tap"); }
   else if (info.lyrics?.length) {
     lines = tokensToLines(info.lyrics);

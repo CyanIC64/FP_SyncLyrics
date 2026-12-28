@@ -10,7 +10,7 @@ you. Everything runs in the browser: there is no server part, and your songs nev
 - **Songs without a separate voice** work too: the voice is separated first, in the browser.
 - **Splits words into syllables** in English, Spanish, Italian, Portuguese, French, German, Dutch, Russian, Indonesian and
   Malay, also when a song mixes them.
-- **Numbers and odd words**: 2004 or 24/7 are timed however they are sung, and any word can be given its sound without
+- **Numbers and odd words**: 2004 or 24/7 are timed however they are sung, and any syllable can be given its sound without
   changing the lyrics. A word split into its letters, such as U-S-A, is also listened for by the sound of the letters.
 
 It opens songs in the `.feedpak` format, described [below](#the-feedpak-file).
@@ -18,11 +18,11 @@ It opens songs in the `.feedpak` format, described [below](#the-feedpak-file).
 ## Use
 
 1. **Open** a `.feedpak`, or drop it on the page.
-2. **Text**: type or paste the lyrics, one sung line per row. *Split words into syllables* adds the hyphens. For a word
+2. **Text**: type or paste the lyrics, one sung line per row. *Split words into syllables* adds the hyphens. For a syllable
    that is sung differently from how it is written, point at it when it is underlined, or put the cursor in it and choose
-   *Set it for the word at the cursor*. Lyrics can also be imported from a JSON file, LRCLib's included.
+   *Set it for the syllable at the cursor*. Lyrics can also be imported from a JSON file, LRCLib's included.
 3. **Timing**: play the song and tap Space on every syllable, or choose **Time it for me**.
-4. **Check**: go through the lines that need a look. Drag or type times, or change what a word is *sung as* and time it
+4. **Check**: go through the lines that need a look. Drag or type times, or change what a syllable is *sung as* and time it
    again. Then **Save to pack**.
 
 Chrome and Edge ask for permission and then write into the file you opened. Other browsers, or when you say no, download a

@@ -1,7 +1,7 @@
 /* Fits known lyrics to a whole song at once. The model has scored, 50 times a second, how much the song sounds like
    each letter; one search over the whole song then finds the best way to sing all the lines in order, so a line that is
    hard to hear is held in place by the lines around it. A second pass measures how sure every word's place is. */
-import { NUMBER, byLetter, isNumber, readings } from "./said.js";
+import { NUMBER, byLetter, isNumber, readings, share } from "./said.js";
 export const FPS = 50, FLOOR = -15;
 const READING_LEAD = 0.5, OTHER = 1, GAP_QUIET = 0.3, SCALE = 0.5, NEAR = 0.5, LOW = -1e18;
 /* a line that is sung again: its rhythm can be trusted when its words are on average SURE_LINE sure; an unsure repeat with
@@ -10,7 +10,7 @@ const READING_LEAD = 0.5, OTHER = 1, GAP_QUIET = 0.3, SCALE = 0.5, NEAR = 0.5, L
 const OFF_BEAT = 0.35, STRAY = 6, HEARD_RHYTHM = -4;
 const HARDLY = -1.2, SNUG = 3;                                  // see snug()
 const MIN_SYL = 0.05, DROP_DB = 9, HELD_SHARE = 0.85, INSIDE_WORD = 0.07, MAX_HELD = 6, HEARD_LATE = 0.12, SURE_LINE = 0.8, HEARD_WORD = 0.3;
-const WORD = new RegExp(`(${NUMBER}|\\p{L}+(?:['’]\\p{L}+)*)(?:\\{([^{}]*)\\})?`, "gu"), isLetter = (c) => /^\p{L}/u.test(c), isMark = (c) => /^\p{M}/u.test(c);
+const WORD = new RegExp(`(${NUMBER}|\\p{L}+(?:['’]\\p{L}+)*)`, "gu"), isLetter = (c) => /^\p{L}/u.test(c), isMark = (c) => /^\p{M}/u.test(c);
 
 export function percentile(a, p) {
   const s = Float64Array.from(a).sort(), x = (s.length - 1) * p / 100, i = Math.floor(x);
@@ -18,16 +18,20 @@ export function percentile(a, p) {
 }
 const addLog = (a, b) => { const d = a - b; return d > 0 ? (d > 40 ? a : a + Math.log1p(Math.exp(-d))) : d < -40 ? b : b + Math.log1p(Math.exp(d)); };
 
-/* the sheet: words per line, each with its own syllables ("ta-ble" is two) and, in braces behind it, how it is sung when
-   that is given: 2004{two thousand and four} */
+/* the sheet: words per line, each with its own syllables ("ta-ble" is two) and, in braces behind each of these, how it is
+   sung when that is given: 2004{two thousand and four} */
 export function readSheet(text) {
   const lines = [];
   for (const raw of text.split(/\r?\n/)) {
-    let line = "", cuts = new Set();
-    for (const c of raw.replace(/\[[^\]]*\]/g, " ")) { if (c === "-") cuts.add(line.length); else line += c; }
+    let line = ""; const cuts = new Set(), sayings = new Map();
+    for (const [c, saying, more] of raw.replace(/\[[^\]]*\]/g, " ").matchAll(/\{([^{}]*)\}(-?)|[^]/gu)) {
+      if (saying != null && line && !/\s$/.test(line)) { sayings.set(line.length, saying.trim().split(/\s+/).join(" ")); if (more) cuts.add(line.length); else line += " "; }
+      else if (c === "-") cuts.add(line.length); else line += c;
+    }
     const words = [...line.matchAll(WORD)].map((m) => {
-      const w = m[1], given = (m[2] || "").trim().split(/\s+/).join(" "), at = [0]; for (let i = 1; i < w.length; i++) if (cuts.has(m.index + i)) at.push(i);
-      return { w, syls: at.map((a, k) => w.slice(a, at[k + 1])), ...(given && { given }) };
+      const w = m[1], at = [0]; for (let i = 1; i < w.length; i++) if (cuts.has(m.index + i)) at.push(i);
+      const given = at.map((_, k) => sayings.get(m.index + (at[k + 1] ?? w.length)) || "");
+      return { w, syls: at.map((a, k) => w.slice(a, at[k + 1])), ...(given.some(Boolean) && { given }) };
     });
     if (words.length) lines.push(words);
   }
@@ -88,15 +92,29 @@ function spell(word, known) {
   }
   return out;
 }
-/* a word as the words it is said with: one for each of its syllables when there are as many, else spread over its own
-   characters. The model often writes a number in digits itself: that is the reading AS_WRITTEN */
+/* a word the way it is sung: for each of its syllables the words it is said with, spread over its characters, or null where
+   it is as it is written */
 const either = (a, b) => (a && a.length ? a : b());
 const AS_WRITTEN = "as written", HEARD_DIGITS = 0.3;            // and only when its digits were on average at least this likely
-function spellSaid({ w: word, syls }, reading, known, kana = false) {
-  if (reading === AS_WRITTEN) return spell(word, known).map(([i, same]) => [i, same, false]);
-  const parts = reading.split(" "), letters = parts.flatMap((part, i) => either(kana && romaji(part, known), () => spell(part, known)).map(([, same], k) => [same, k === 0, i]));
-  if (parts.length > 1 && parts.length === syls.length) { const begin = []; let at = 0; for (const s of syls) { begin.push(at); at += s.length; } return letters.map(([same, fresh, i]) => [begin[i], same, fresh]); }
-  return letters.map(([same, fresh], j) => [Math.floor(j * word.length / letters.length), same, fresh]);
+const spellAny = (word, known, kana) => either(kana && romaji(word, known), () => spell(word, known));
+function spellSaid({ w: word, syls }, way, known, kana = false) {
+  const written = spellAny(word, known, kana), out = []; let at = 0, before = false;
+  syls.forEach((syl, i) => {
+    const sung = way[i], end = at + syl.length;
+    if (sung == null) written.filter(([place]) => at <= place && place < end).forEach(([place, same], k) => out.push([place, same, before && !k]));
+    else { const letters = sung.split(" ").flatMap((part) => spellAny(part, known, kana).map(([, same], k) => [same, !k])); letters.forEach(([same, fresh], j) => out.push([at + Math.floor(j * syl.length / letters.length), same, fresh])); }
+    at = end; before = sung != null;
+  });
+  return out;
+}
+/* the ways a word may be sung, for each: what every syllable is said as, null where that is as it is written. None for a
+   word that is only what it looks like. A syllable's own saying holds in all of them, but a number is also tried in digits:
+   the model often writes it so itself. A word spelled out letter by letter is also looked for by how its letters sound */
+function waysOf({ w: word, syls, given }, languages, known, kana) {
+  const plain = syls.map(() => null), own = (way) => way.map((x, k) => given?.[k] || x || null), letters = kana ? [] : byLetter(syls); let ways;
+  if (isNumber(word)) { ways = readings(word, languages).map((r) => own(share(r, syls))); if (!ways.length && given) ways = [own(plain)]; if (spell(word, known).length) ways.unshift(plain); }
+  else ways = letters.length ? [own(plain), own(letters)] : given ? [own(plain)] : [];
+  return [...new Map(ways.map((x) => [JSON.stringify(x), x])).values()];
 }
 const best = (h, t) => { let k = 0; for (let i = 1, o = t * h.cols; i < h.cols; i++) if (h.score[o + i] > h.score[o + k]) k = i; return k; };
 function inKana(h) {
@@ -145,16 +163,15 @@ const loudOf = (h) => h.loud ?? percentile(h.level, 90), kanaOf = (h) => h.kana 
 const cut = (h, a, b) => ({ ...h, frames: b - a, score: h.score.subarray(a * h.cols, b * h.cols), level: h.level.subarray(a, b), loud: loudOf(h), kana: kanaOf(h) });
 
 /* ── the fit. h: {score (frames x cols), frames, cols, chars, known, level}. States: 2k+1 = letter k, 2k = the gap
-   before it. A number is tried in every way it can be said in its line's languages; the one that fits best is used. A word
-   that is given as sung differently is taken as that, a number also as it is written. A word spelled out letter by letter is
-   also looked for by how its letters sound ── */
+   before it. A word that can be sung in more than one way, such as a number, is tried in all of them (waysOf); the one that
+   fits best is used ── */
 export function fit(h, lines, progress = () => {}, languages = null) {
   const known = new Set([...h.known, ...h.chars]); known.delete("|"); known.delete("");
   const kana = kanaOf(h) && !lines.some((l) => l.some((w) => /[ぁ-ヿ]/.test(w.w)));
   const words = [], spelled = [], F = h.frames, col = new Map(h.chars.map((c, i) => [c, i]));
   lines.forEach((line, li) => line.forEach((x, wi) => {
     words.push({ ...x, line: li, wi, places: [], spans: [], sure: 0, heard: 0 });
-    spelled.push(x.given ? spellSaid(x, x.given, known, kana) : isNumber(x.w) ? [] : either(kana && romaji(x.w, known), () => spell(x.w, known)));
+    spelled.push(isNumber(x.w) ? [] : spellAny(x.w, known, kana));
   }));
   const sets = new Map(), scores = [];                          // the song's score for every letter in use
   const column = (same) => {
@@ -200,14 +217,13 @@ export function fit(h, lines, progress = () => {}, languages = null) {
   };
   /* settle how each number is said: fitted with the usual reading to find the place, then every reading against that
      stretch of the song, with the lines before and after it */
-  const numbers = words.map((w, n) => [n, isNumber(w.w) ? [...(spell(w.w, known).length ? [AS_WRITTEN] : []), ...(w.given ? [w.given] : readings(w.w, languages?.[w.line]))]
-    : !kana && !w.given && byLetter(w.syls) ? [AS_WRITTEN, byLetter(w.syls)] : []]).filter(([, r]) => r.length);
-  const asSaid = (n, reading) => spellSaid(words[n], reading, known, kana && !!words[n].given);
-  for (const [n, r] of numbers) { words[n].said = r[r.length > 1 && r[0] === AS_WRITTEN ? 1 : 0]; spelled[n] = asSaid(n, words[n].said); }
-  if (numbers.some(([, r]) => r.length > 1)) {
+  const several = words.map((w, n) => [n, waysOf(w, languages?.[w.line], known, kana)]).filter(([, r]) => r.length);
+  const asSaid = (n, way) => spellSaid(words[n], way, known, kana && !!words[n].given), sing = (n, way) => { words[n].way = way; spelled[n] = asSaid(n, way); };
+  for (const [n, r] of several) sing(n, r[r.length > 1 && r[0].includes(null) ? 1 : 0]);
+  if (several.some(([, r]) => r.length > 1)) {
     const all = layOut(words.keys()), N = 2 * all.tok.length + 1, { back, last } = search(scorer(all), F, skips(all.tok)), at = new Map();
     for (let t = F - 1, s = last; t >= 0; t--) { if (s & 1) { const n = all.owner[s >> 1], o = at.get(n); at.set(n, [t, o ? o[1] : t]); } s -= back[t * N + s]; }
-    for (const [n, r] of numbers) {
+    for (const [n, r] of several) {
       const near = [...words.keys()].filter((m) => Math.abs(words[m].line - words[n].line) <= 1), placed = near.map((m) => at.get(m)).filter(Boolean);
       if (r.length < 2 || !placed.length) continue;
       const a = Math.max(0, Math.min(...placed.map((p) => p[0])) - FPS), b = Math.min(F, Math.max(...placed.map((p) => p[1])) + FPS); let top = null;
@@ -215,16 +231,18 @@ export function fit(h, lines, progress = () => {}, languages = null) {
         spelled[n] = asSaid(n, way);
         const some = layOut(near); if (some.tok.length * 2 > b - a && top) continue;
         const { back, last, found } = search(scorer(some, a), b - a, skips(some.tok));
-        if (way === AS_WRITTEN && r.length > 1) {                // one short digit fits anywhere: was it there?
-          const peak = new Map(), N = 2 * some.tok.length + 1;
-          for (let t = b - a - 1, s = last; t >= 0; t--) { if (s & 1 && some.owner[s >> 1] === n) peak.set(s, Math.max(peak.get(s) ?? FLOOR, scores[some.tok[s >> 1]][a + t])); s -= back[t * N + s]; }
-          if (Math.exp([...peak.values()].reduce((x, y) => x + y, 0) / peak.size) < HEARD_DIGITS) continue;
+        if (way === r[0] && way.includes(null)) {                // one short digit fits anywhere: was it there?
+          const peak = new Map(), N = 2 * some.tok.length + 1, from = some.owner.indexOf(n), plain = new Set(); let at = 0;
+          words[n].syls.forEach((syl, i) => { for (let k = 0; k < syl.length; k++, at++) if (way[i] == null) plain.add(at); });
+          for (let t = b - a - 1, s = last; t >= 0; t--) { if (s & 1 && some.owner[s >> 1] === n && plain.has(spelled[n][(s >> 1) - from][0])) peak.set(s, Math.max(peak.get(s) ?? FLOOR, scores[some.tok[s >> 1]][a + t])); s -= back[t * N + s]; }
+          if (peak.size && Math.exp([...peak.values()].reduce((x, y) => x + y, 0) / peak.size) < HEARD_DIGITS) continue;
         }
         if (!top || found > top[0] + READING_LEAD) top = [found, way];
       }
-      words[n].said = top[1]; spelled[n] = asSaid(n, top[1]);
+      sing(n, top[1]);
     }
   }
+  for (const w of words) if (w.way) { w.sung = w.way.map((x) => x || AS_WRITTEN); w.said = w.way.some(Boolean) ? w.way.map((x, k) => x || w.syls[k]).join(" ") : AS_WRITTEN; }
   words.forEach((w, n) => { w.places = spelled[n].map((s) => s[0]); });
 
   const whole = layOut(words.keys()), { tok, owner, first } = whole, K = tok.length, N = 2 * K + 1;
@@ -307,5 +325,5 @@ export function timeLyrics(h, sheet, progress, languages, only) {
     tokens[tokens.length - 1].w += "+";
     if (own.reduce((n, [w]) => n + w.sure, 0) / own.length < SURE_LINE) check_lines.push({ line: li + 1, t, text: line.map((w) => w.w).join(" "), why: "hard to hear in the song, so its place is less sure" });
   });
-  return { tokens, aligned, info: { match_rate: words.filter((w) => w.heard >= HEARD_WORD).length / words.length, check_lines, numbers: words.filter((w) => w.said && isNumber(w.w)).map((w) => ({ line: w.line + 1, wi: w.wi, w: w.w, said: w.said })) }, words };
+  return { tokens, aligned, info: { match_rate: words.filter((w) => w.heard >= HEARD_WORD).length / words.length, check_lines, numbers: words.filter((w) => w.said && isNumber(w.w)).map((w) => ({ line: w.line + 1, wi: w.wi, w: w.w, said: w.said, syls: w.sung })) }, words };
 }

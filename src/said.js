@@ -84,10 +84,24 @@ function englishTail(list, tail) {
   return null;
 }
 /* how a word that is spelled out (U-S-A, every syllable one letter) sounds to the singing model: it writes what it
-   hears, so a sung A is an "ey". Nothing for any other word, also for a stutter or a long vowel (b-b-b, o-o-o) */
+   hears, so a sung A is an "ey". One for each syllable; none for any other word, also for a stutter or a long vowel
+   (b-b-b, o-o-o) */
 export function byLetter(syls) {
   const parts = syls.map((s) => s.toLowerCase());
-  return parts.length > 1 && new Set(parts).size > 1 && parts.every((p) => /^\p{L}$/u.test(p)) ? parts.map((p) => WORDS.en.letters[p] ?? p).join(" ") : "";
+  return parts.length > 1 && new Set(parts).size > 1 && parts.every((p) => /^\p{L}$/u.test(p)) ? parts.map((p) => WORDS.en.letters[p] ?? p) : [];
+}
+/* what a whole word is said as, dealt out over its syllables by how much is written in each: 20-04, "two thousand and four"
+   -> "two thousand", "and four". Its words stay whole unless there are fewer of them than syllables */
+export function share(saying, syls) {
+  const size = syls.map((s) => Math.max(1, (s.match(/[\p{L}\p{N}]/gu) || []).length)), all = size.reduce((a, b) => a + b, 0);
+  const words = saying.split(/\s+/).filter(Boolean), whole = words.length >= syls.length, parts = whole ? words : [...words.join("")];
+  const upto = [0]; for (const p of parts) upto.push(upto[upto.length - 1] + [...p].length);
+  let at = 0, written = 0;
+  return size.map((n, k) => {
+    written += n; const last = parts.length - (size.length - 1 - k), off = (i) => Math.abs(upto[i] * all - upto[parts.length] * written);      // leave something for each that follows
+    let end = Math.min(at + 1, parts.length); while (end < last && (k === size.length - 1 || off(end + 1) < off(end))) end++;
+    const part = parts.slice(at, end).join(whole ? " " : ""); at = end; return part;
+  });
 }
 /* the ways a word can be said in each of the languages; none when it has no number in it */
 export function readings(word, languages = ["en"]) {
