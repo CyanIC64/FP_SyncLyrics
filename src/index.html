@@ -181,13 +181,13 @@ body[data-step="text"] #btnPlay kbd{ display:none }
 <div id="start"><div class="box">
   <h1>Sync Lyrics</h1>
   <p>Put the lyrics of a song in time, syllable by syllable. Tap along, or let the computer listen to the singer.</p>
-  <button type="button" class="b go big" id="startPick">Open a .feedpak song</button>
+  <button type="button" class="b go big" id="startPick">Open a .feedpak or .psarc song</button>
   <p class="small dim" id="startMsg" role="status">or drop the file anywhere on this page</p>
   <ol><li><b>Text</b> Type, paste or correct the lyrics and split the words into syllables.</li>
     <li><b>Timing</b> Tap Space on every syllable, or press Time it for me.</li>
     <li><b>Check</b> Go through the lines that need a look, then save the song.</li></ol>
   <p class="small dim">Your song is opened and saved on your own computer. Nothing is uploaded.</p>
-  <input type="file" id="startFile" accept=".feedpak" hidden>
+  <input type="file" id="startFile" accept=".feedpak,.psarc" hidden>
 </div></div>
 <div class="app">
   <header id="top">
@@ -199,7 +199,7 @@ body[data-step="text"] #btnPlay kbd{ display:none }
     </nav>
     <div class="keep"><span class="dim small" id="saveNote" role="status"></span>
       <button type="button" class="b edge" id="btnOpen" title="Your work on this song is kept in this browser">Open another song</button>
-      <button type="button" class="b go" id="btnSave" title="Write the lyrics into the song's .feedpak">Save to pack</button></div>
+      <button type="button" class="b go" id="btnSave" title="Write the lyrics into the song file">Save to song</button></div>
   </header>
 
   <div class="notice" id="notice" role="alert" hidden><span id="noticeText"></span>
@@ -867,7 +867,7 @@ function render() {
   setText($("noteCheck"), !n ? "–" : later ? "After timing" : nBad ? `${nBad} to check` : "All good");
   $("noteCheck").className = nBad && !later ? "warn" : "";
   $("steps").querySelectorAll("button").forEach(b => b.dataset.step === step ? b.setAttribute("aria-current", "step") : b.removeAttribute("aria-current"));
-  setText($("saveNote"), S.saving ? "Saving…" : S.saved ? (S.wasSaved ? WEB.saved : "") : "Not saved to the pack yet");
+  setText($("saveNote"), S.saving ? "Saving…" : S.saved ? (S.wasSaved ? WEB.saved : "") : "Not saved to the song yet");
   $("btnSave").disabled = S.saved || S.saving || M.on;
   // the player's buttons belong to the step
   const st = S.tapNow, show = (id, on) => { $(id).hidden = !on; };
@@ -908,7 +908,7 @@ function renderAuto(n, timed) {
   $("autoIdle").hidden = M.on; $("autoRun").hidden = !M.on;
   if (!M.on) {
     setText($("autoText"), !n ? "Add the lyrics in the Text step first." : `The computer listens to the singer and places all ${n} syllables.` +
-      (timed ? ` This replaces the ${timed} you have now, and Undo brings them back.` : "") + " Nothing is written to the pack until you save." + WEB.auto.text);
+      (timed ? ` This replaces the ${timed} you have now, and Undo brings them back.` : "") + " Nothing is written to the song until you save." + WEB.auto.text);
     $("btnMerge").disabled = !n || !WEB.auto.ok; return;
   }
   setHtml($("autoLines"), `<section>${S.lines.map((l, li) => { const t = l.syls.find(s => s.t != null)?.t;
@@ -921,7 +921,7 @@ function renderCheck() {
   setText(fb, `To check: ${bad}`); setText(fa, `All lines: ${S.lines.length}`);
   fb.setAttribute("aria-pressed", S.filter === "bad"); fa.setAttribute("aria-pressed", S.filter === "all");
   setHtml($("list"), S.filter === "bad" && !bad
-    ? `<div id="listEmpty"><b>Nothing left to check</b>${S.lines.length ? "Play the song once more, or save it to the pack." : "Add the lyrics in the Text step first."}</div>`
+    ? `<div id="listEmpty"><b>Nothing left to check</b>${S.lines.length ? "Play the song once more, or save it to the song." : "Add the lyrics in the Text step first."}</div>`
     : S.lines.map((x, k) => S.filter === "bad" && !S.reasons[k] ? "" :
       `<button type="button" class="row" data-li="${k}" aria-pressed="${k === li}"><span class="tm">${mmss(x.syls.find(s => s.t != null)?.t)}</span><span class="tx"><b>${escapeHtml(say(x))}</b>${S.reasons[k] ? `<i>${escapeHtml(S.reasons[k])}</i>` : ""}</span></button>`).join(""));
   $("one").style.visibility = l ? "" : "hidden";

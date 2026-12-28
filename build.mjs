@@ -9,8 +9,8 @@ import { fileURLToPath } from "node:url";
 const root = path.dirname(fileURLToPath(import.meta.url)), src = (f) => path.join(root, "src", f), site = (f) => path.join(root, "public", f);
 const all = { absWorkingDir: root, bundle: true, charset: "utf8", target: "es2022", logLevel: "warning", legalComments: "inline" };
 
-const { outputFiles: [web] } = await esbuild.build({ ...all, entryPoints: [src("web.js")], format: "iife", write: false, loader: { ".dic": "text" } });
-const code = web.text.replaceAll("</script", "<\\/script").replace(/^\s*\/\/ \S+\.(?:js|mjs|dic|json)$\n/gm, "");       // without the bundler's file names
+const { outputFiles: [web] } = await esbuild.build({ ...all, entryPoints: [src("web.js")], format: "iife", write: false, loader: { ".dic": "text", ".bin": "binary" } });
+const code = web.text.replaceAll("</script", "<\\/script").replace(/^\s*\/\/ \S+\.(?:js|mjs|dic|json|bin)$\n/gm, "");       // without the bundler's file names
 const page = fs.readFileSync(src("index.html"), "utf8"), slot = '<script src="web.js"></script>\n';
 if (page.split(slot).length !== 2) throw new Error("src/index.html has no single place for web.js");
 fs.mkdirSync(site("models"), { recursive: true });

@@ -1,5 +1,5 @@
-/* What the page asks for, in place of a server: opens a .feedpak in the page, prepares its audio, splits
-   words, keeps the session in this browser and writes the pack back. Nothing leaves the computer. */
+/* What the page asks for, in place of a server: opens a .feedpak or a .psarc in the page, prepares its
+   audio, splits words, keeps the session in this browser and writes the song back. Nothing leaves the computer. */
 import yaml from "./vendor/js-yaml.mjs";
 import { Zip } from "./zip.js";
 import { splitSong, tongues } from "./syllables.js";
@@ -7,16 +7,22 @@ import { NUMBER, readings } from "./said.js";
 import { replaceInZip } from "./zipwrite.js";
 import { editManifest } from "./manifest.js";
 import { answers, events, lookReady, ready } from "./auto.js";
+import { openSong } from "./psarcsong.js";
 import EN from "./hyph_en_US.dic";
 
 const $ = (id) => document.getElementById(id), RATE = 44100;
 const dec = new TextDecoder(), enc = new TextEncoder();
-const P = { name: "", handle: null, bytes: null, zip: null, manifestName: "", manifestText: "", manifest: null, audio: null, peaks: null, seen: [], session: "" };
+const P = { name: "", handle: null, bytes: null, zip: null, manifestName: "", manifestText: "", manifest: null, song: null, audio: null, peaks: null, seen: [], session: "", said: null };
 
-/* ── the pack ──────────────────────────────────────────────────────────── */
+/* ── the song's file ──────────────────────────────────────────────────────────── */
 async function openPack(file, handle) {
-  if (!/\.feedpak$/i.test(file.name)) throw new Error(`${file.name} is not a .feedpak file.`);
+  if (!/\.(feedpak|psarc)$/i.test(file.name)) throw new Error(`${file.name} is not a .feedpak or .psarc file.`);
   const bytes = new Uint8Array(await file.arrayBuffer());
+  if (/\.psarc$/i.test(file.name)) {                              // from here on it looks like a pack with one full mix
+    const song = await openSong(bytes, file.name);
+    if (!song.zip.has("full.ogg")) throw new Error(`${file.name} has no sound in it.`);
+    Object.assign(P, { name: file.name, handle: handle || null, bytes, song, zip: song.zip, manifest: song.manifest }); return;
+  }
   let zip; try { zip = new Zip(bytes); } catch (e) { throw new Error(`${file.name} is damaged or is not a .feedpak file.`); }
   const manifestName = ["manifest.yaml", "manifest.yml"].find((n) => zip.has(n));
   if (!manifestName) throw new Error(`${file.name} has no manifest.yaml, so it is not a .feedpak file.`);
@@ -88,7 +94,7 @@ const finger = (x) => { let h = 2166136261; const s = JSON.stringify(x); for (le
 const PRE = "sync-lyrics:";
 function readSession() { try { return JSON.parse(localStorage.getItem(PRE + P.session)); } catch (e) { return null; } }
 function writeSession(data) {
-  const old = readSession() || {}, text = () => JSON.stringify({ ...old, ...data, packs: P.seen, at: Date.now() });
+  const old = readSession() || {}, text = () => JSON.stringify({ ...old, ...data, packs: P.seen, ...(P.said ? { said_saved: P.said } : {}), at: Date.now() });
   for (let tries = 0; tries < 20; tries++) {
     try { localStorage.setItem(PRE + P.session, text()); return; }
     catch (e) {                                                   // full: the oldest other session goes
@@ -115,11 +121,9 @@ async function save({ tokens, meta }) {
   if (!tokens?.length) return { error: "Nothing is timed yet." };
   let write = false;                                              // asked first: the browser only allows it right after the click
   if (P.handle?.requestPermission) { try { write = await P.handle.requestPermission({ mode: "readwrite" }) === "granted"; } catch (e) { write = false; } }
-  const file = String(P.manifest.lyrics || "lyrics.json");
-  const { text, manifest } = editManifest(yaml, P.manifestText, { lyrics: file, lyrics_source: "user", lyric_sync: { ...meta, tool: "sync_lyrics_web" } }, ["lyric_transcription"]);
-  const bytes = await replaceInZip(P.bytes, { [file]: enc.encode(JSON.stringify(tokens)), [P.manifestName]: enc.encode(text) });
-  const check = new Zip(bytes);                                   // read back before anything is overwritten
-  if (dec.decode(await check.read(file)) !== JSON.stringify(tokens) || check.names.length < P.zip.names.length) return { error: "The new file did not pass its check, so nothing was written." };
+  const next = P.song ? await intoSong(tokens) : await intoPack(tokens, meta);
+  if (next.error) return next;
+  const { bytes, note, lyrics } = next;
   if (write) {
     try { const w = await P.handle.createWritable(); await w.write(bytes); await w.close(); }
     catch (e) { write = false; }
@@ -128,23 +132,35 @@ async function save({ tokens, meta }) {
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([bytes], { type: "application/octet-stream" })); a.download = P.name;
     document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   }
-  Object.assign(P, { bytes, zip: check, manifestText: text, manifest });
-  P.seen = [...new Set([...P.seen, finger(tokens)])].slice(-30);
-  WEB.saved = write ? `Saved in ${P.name}` : "Saved as a new download";
+  Object.assign(P, next.now, { bytes }, P.song ? { said: meta?.said || [] } : {});     // a .psarc has no place for how a syllable is sung: this browser keeps it
+  P.seen = [...new Set([...P.seen, finger(lyrics)])].slice(-30);
+  WEB.saved = (write ? `Saved in ${P.name}` : "Saved as a new download") + (note ? `. ${note}` : "");
   return { ok: true, saved: tokens.length };
+}
+async function intoSong(tokens) {
+  const { bytes, song, without } = await P.song.write(tokens);     // it reads the new file back and checks it
+  return { bytes, lyrics: song.lyrics, now: { song, zip: song.zip, manifest: song.manifest }, note: without.length ? `There is no lettering for ${without.slice(0, 12).join(" ")}, so ${without.length > 1 ? "they stay" : "it stays"} empty in the song` : "" };
+}
+async function intoPack(tokens, meta) {
+  const file = String(P.manifest.lyrics || "lyrics.json");
+  const { text, manifest } = editManifest(yaml, P.manifestText, { lyrics: file, lyrics_source: "user", lyric_sync: { ...meta, tool: "sync_lyrics_web" } }, ["lyric_transcription"]);
+  const bytes = await replaceInZip(P.bytes, { [file]: enc.encode(JSON.stringify(tokens)), [P.manifestName]: enc.encode(text) });
+  const check = new Zip(bytes);                                   // read back before anything is overwritten
+  if (dec.decode(await check.read(file)) !== JSON.stringify(tokens) || check.names.length < P.zip.names.length) return { error: "The new file did not pass its check, so nothing was written." };
+  return { bytes, lyrics: tokens, now: { zip: check, manifestText: text, manifest } };
 }
 
 /* ── what the page asks for ────────────────────────────────────────────── */
 async function info() {
   await opened;
   const m = P.manifest, lyrics = await packLyrics(), beat = await beats();
-  P.session = finger([P.name.replace(/( ?\(\d+\))?\.feedpak$/i, ""), m.title || "", m.artist || ""]);
+  P.session = finger([P.name.replace(/( ?\(\d+\))?\.(feedpak|psarc)$/i, (_, n, kind) => (/f/i.test(kind) ? "" : "." + kind.toLowerCase())), m.title || "", m.artist || ""]);
   const s = readSession(), here = finger(lyrics), mine = !!s && Array.isArray(s.lines) && s.lines.length && (s.packs || []).includes(here);
   P.seen = mine ? s.packs : [here];
   WEB.resumed = mine;
   await lookReady(stems().has("vocals"));
   return { pack: P.name, title: String(m.title || ""), artist: String(m.artist || ""), duration: +m.duration || 0, language: String(m.language || ""), lyrics, beats: beat,
-    has_band: split().band.length > 0, sidecar_text: "", reference_text: "", reference_name: "", project: mine ? s : null, check_lines: m.lyric_transcription?.check_lines || [], said: m.lyric_sync?.said || [] };
+    has_band: split().band.length > 0, sidecar_text: "", reference_text: "", reference_name: "", project: mine ? s : null, check_lines: m.lyric_transcription?.check_lines || [], said: (P.song ? mine && s.said_saved : m.lyric_sync?.said) || [] };
 }
 const ANSWERS = {
   "/api/info": info,
@@ -178,7 +194,7 @@ async function take(file, handle) {
 }
 $("startPick").onclick = async () => {
   if (window.showOpenFilePicker) {
-    try { const [h] = await window.showOpenFilePicker({ types: [{ description: "Feedpak song", accept: { "application/octet-stream": [".feedpak"] } }] }); await take(await h.getFile(), h); return; }
+    try { const [h] = await window.showOpenFilePicker({ types: [{ description: "Songs", accept: { "application/octet-stream": [".feedpak", ".psarc"] } }] }); await take(await h.getFile(), h); return; }
     catch (e) { if (e.name === "AbortError") return; }            // refused here (an embedded page): the plain picker
   }
   $("startFile").value = ""; $("startFile").click();
